@@ -9,6 +9,7 @@ import '../../shared/widgets/weavora_navigation_drawer.dart';
 import '../artisans/artisans_screen.dart';
 import '../auth/login_screen.dart';
 import '../auth/registration_screen.dart';
+import '../dashboard/dashboard_screen.dart';
 import '../discover/discover_screen.dart';
 import '../home/home_screen.dart';
 import '../profile/edit_profile_screen.dart';
@@ -192,6 +193,19 @@ class _AppShellState extends State<AppShell> {
         onSelectCategoryAndExplore: _openDiscoverWithCategory,
         onOpenArtisans: () => _selectTab(WeavoraSection.artisans.tabIndex),
         onOpenStudio: () => _selectTab(WeavoraSection.studio.tabIndex),
+      ),
+      DashboardScreen(
+        session: session,
+        savedProductIds: _savedProductIds,
+        savedBlueprints: _savedBlueprints,
+        isDarkMode: widget.isDarkMode,
+        onToggleTheme: widget.onToggleTheme,
+        onOpenMenu: _openDrawer,
+        onOpenQuickMenu: _openQuickMenu,
+        onOpenDiscover: () => _selectTab(WeavoraSection.discover.tabIndex),
+        onOpenArtisans: () => _selectTab(WeavoraSection.artisans.tabIndex),
+        onOpenStudio: () => _selectTab(WeavoraSection.studio.tabIndex),
+        onOpenProfile: () => _selectTab(WeavoraSection.profile.tabIndex),
       ),
       DiscoverScreen(
         selectedCategory: _selectedCategory,

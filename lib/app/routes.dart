@@ -11,6 +11,7 @@ import 'app_sections.dart';
 abstract final class AppRoutes {
   static const String splash = '/';
   static const String home = '/home';
+  static const String dashboard = '/dashboard';
   static const String discover = '/discover';
   static const String artisans = '/artisans';
   static const String studio = '/studio';

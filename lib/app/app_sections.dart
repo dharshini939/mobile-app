@@ -10,8 +10,16 @@ enum WeavoraSection {
     icon: Icons.home_outlined,
     selectedIcon: Icons.home_rounded,
   ),
-  discover(
+  dashboard(
     tabIndex: 1,
+    routeName: '/dashboard',
+    label: 'Dashboard',
+    subtitle: 'Key craft, loom & activity metrics',
+    icon: Icons.dashboard_outlined,
+    selectedIcon: Icons.dashboard_rounded,
+  ),
+  discover(
+    tabIndex: 2,
     routeName: '/discover',
     label: 'Discover',
     subtitle: 'Search handloom textiles & sarees',
@@ -19,7 +27,7 @@ enum WeavoraSection {
     selectedIcon: Icons.explore,
   ),
   artisans(
-    tabIndex: 2,
+    tabIndex: 3,
     routeName: '/artisans',
     label: 'Artisans',
     subtitle: 'Verified weaver clusters & guilds',
@@ -27,7 +35,7 @@ enum WeavoraSection {
     selectedIcon: Icons.groups,
   ),
   studio(
-    tabIndex: 3,
+    tabIndex: 4,
     routeName: '/studio',
     label: 'Studio',
     subtitle: 'Design warp, weft & dye motifs',
@@ -35,7 +43,7 @@ enum WeavoraSection {
     selectedIcon: Icons.grid_on,
   ),
   profile(
-    tabIndex: 4,
+    tabIndex: 5,
     routeName: '/profile',
     label: 'Profile',
     subtitle: 'Saved pieces, blueprints & theme',

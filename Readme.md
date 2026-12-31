@@ -2,6 +2,10 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 10 — App Dashboard
+
+- **Executive Dashboard ([dashboard_screen.dart](lib/features/dashboard/dashboard_screen.dart)):** Displays live KPI cards (`Handloom Pieces`, `Active Looms`, `Craft Hours`, `Avg Guild Rating`), collector activity (`Saved Pieces`, `Studio Drafts`), craft catalog distribution bars, and the top featured heirloom, integrated into `WeavoraSection`, `/dashboard`, `NavigationBar`, `WeavoraNavigationDrawer`, and `QuickNavigationMenu`.
+
 ## Phase 9 — User Profile View & Edit
 
 - **User Details Page ([edit_profile_screen.dart](lib/features/profile/edit_profile_screen.dart)):** Dedicated view/edit page for signed-in members displaying full name, email, phone, role, and preferred craft with validated inline editing.
@@ -83,6 +87,8 @@ lib/
 │   ├── auth/
 │   │   ├── login_screen.dart
 │   │   └── registration_screen.dart
+│   ├── dashboard/
+│   │   └── dashboard_screen.dart
 │   ├── home/
 │   │   └── home_screen.dart      # Editorial Home landing page
 │   ├── shell/

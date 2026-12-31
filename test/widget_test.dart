@@ -109,11 +109,20 @@ void main() {
     await tester.pump(AppConstants.splashDuration);
     await tester.pumpAndSettle();
 
-    // Open global Navigation Drawer and switch to Profile.
+    // Open global Navigation Drawer and verify Dashboard.
     await tester.tap(find.byTooltip('Navigation Menu').first);
     await tester.pumpAndSettle();
+    expect(find.byType(WeavoraNavigationDrawer), findsOneWidget);
     final drawer = find.byType(WeavoraNavigationDrawer);
-    await tester.tap(find.descendant(of: drawer, matching: find.text('Profile')));
+
+    await tester.tap(find.descendant(of: drawer, matching: find.text('Dashboard')));
+    await tester.pumpAndSettle();
+    expect(find.text('Key App Metrics'), findsOneWidget);
+    expect(find.text('Craft Catalog Breakdown'), findsOneWidget);
+
+    // Switch to Profile via NavigationBar.
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();
 
     // Open Sign In screen and authenticate with demo credentials.
