@@ -187,12 +187,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-              validator: (value) {
-                if ((value ?? '').isEmpty) {
-                  return 'Password is required';
-                }
-                return null;
-              },
+              validator: AppValidators.validateLoginPassword,
             ),
             const SizedBox(height: AppSpacing.xs),
             CheckboxListTile(

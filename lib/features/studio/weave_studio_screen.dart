@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/validators.dart';
 import '../../data/models/weave_pattern.dart';
 import '../../data/repositories/mock_weavora_repository.dart';
 import '../../shared/widgets/craft_stat_pill.dart';
@@ -51,6 +52,67 @@ class _WeaveStudioScreenState extends State<WeaveStudioScreen> {
       _selectedPalette = pattern.palette;
       _warpDensity = (pattern.warpCount / 10).clamp(8, 24).toDouble();
     });
+  }
+
+  Future<void> _openSaveBlueprintDialog(int warpThreads, int weftThreads) async {
+    final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController(
+      text: '$_selectedStructure Draft',
+    );
+
+    final savedName = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Save Weave Blueprint'),
+        content: Form(
+          key: formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: TextFormField(
+            controller: nameController,
+            decoration: const InputDecoration(
+              labelText: 'Blueprint Name',
+              hintText: 'e.g. Indigo Heritage Twill',
+            ),
+            validator: (value) => AppValidators.validateRequiredText(
+              value,
+              'Blueprint name',
+              minLength: 3,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.of(dialogContext).pop(nameController.text.trim());
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    nameController.dispose();
+    if (savedName == null || !mounted) return;
+
+    final blueprint = WeavePattern(
+      id: 'custom-${DateTime.now().millisecondsSinceEpoch}',
+      name: savedName,
+      structure: _selectedStructure,
+      description: 'Custom studio draft',
+      warpCount: warpThreads,
+      weftCount: weftThreads,
+      palette: _selectedPalette,
+    );
+    widget.onSaveBlueprint(blueprint);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Saved "$savedName" blueprint to Studio.')),
+    );
   }
 
   @override
@@ -229,25 +291,8 @@ class _WeaveStudioScreenState extends State<WeaveStudioScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
-                          onPressed: () {
-                            final blueprint = WeavePattern(
-                              id: 'custom-${DateTime.now().millisecondsSinceEpoch}',
-                              name: '$_selectedStructure Draft',
-                              structure: _selectedStructure,
-                              description: 'Custom studio draft',
-                              warpCount: warpThreads,
-                              weftCount: weftThreads,
-                              palette: _selectedPalette,
-                            );
-                            widget.onSaveBlueprint(blueprint);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Saved "$_selectedStructure" blueprint to Studio.',
-                                ),
-                              ),
-                            );
-                          },
+                          onPressed: () =>
+                              _openSaveBlueprintDialog(warpThreads, weftThreads),
                           icon: const Icon(Icons.bookmark_add_outlined),
                           label: const Text('Save Weave Blueprint'),
                         ),

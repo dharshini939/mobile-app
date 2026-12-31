@@ -33,6 +33,23 @@ void main() {
       expect(AppValidators.validatePassword('Weavora2026'), isNull);
 
       expect(
+        AppValidators.validateRequiredText('', 'Blueprint name', minLength: 3),
+        'Blueprint name is required',
+      );
+      expect(
+        AppValidators.validateRequiredText('Ab', 'Blueprint name', minLength: 3),
+        'Blueprint name must be at least 3 characters',
+      );
+      expect(
+        AppValidators.validateRequiredText('Indigo Twill', 'Blueprint name', minLength: 3),
+        isNull,
+      );
+      expect(
+        AppValidators.validateLoginPassword(''),
+        'Please enter your password',
+      );
+
+      expect(
         AppValidators.validateConfirmPassword('Mismatch1', 'Weavora2026'),
         isNotNull,
       );

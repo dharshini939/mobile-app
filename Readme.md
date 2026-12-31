@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 21 — Form Validation & Clear Error Messages
+
+- **Centralized Validators ([validators.dart](lib/core/utils/validators.dart)):** Provides `validateRequiredText`, `validateFullName`, `validateEmail`, `validatePhone`, `validateLoginPassword`, `validatePassword`, and `validateConfirmPassword` with clear, actionable inline messages.
+- **Validated Forms ([weave_studio_screen.dart](lib/features/studio/weave_studio_screen.dart), [login_screen.dart](lib/features/auth/login_screen.dart), [registration_screen.dart](lib/features/auth/registration_screen.dart), [edit_profile_screen.dart](lib/features/profile/edit_profile_screen.dart)):** Enforces live `AutovalidateMode.onUserInteraction` across Studio blueprint saving, Sign In, Registration, and User Details editing.
+
 ## Phase 20 — API Integration
 
 - **REST API Client ([weavora_api_client.dart](lib/core/services/weavora_api_client.dart)):** Lightweight `dart:io` `HttpClient` wrapper with JSON parsing, configurable timeouts, and typed `ApiResponse<T>` / `ApiException` handling.

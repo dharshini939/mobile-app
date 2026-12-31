@@ -1,9 +1,24 @@
-/// Form validation helpers for Weavora user registration and inputs.
+/// Form validation helpers with clear, actionable error messages across Weavora.
 abstract final class AppValidators {
   static final RegExp _emailRegex = RegExp(
     r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$',
   );
   static final RegExp _nameRegex = RegExp(r"^[A-Za-z][A-Za-z\s'.-]{1,}$");
+
+  static String? validateRequiredText(
+    String? value,
+    String fieldLabel, {
+    int minLength = 2,
+  }) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return '$fieldLabel is required';
+    }
+    if (trimmed.length < minLength) {
+      return '$fieldLabel must be at least $minLength characters';
+    }
+    return null;
+  }
 
   static String? validateFullName(String? value) {
     final trimmed = value?.trim() ?? '';
@@ -11,10 +26,10 @@ abstract final class AppValidators {
       return 'Full name is required';
     }
     if (trimmed.length < 2) {
-      return 'Enter at least 2 characters';
+      return 'Full name must be at least 2 characters';
     }
     if (!_nameRegex.hasMatch(trimmed)) {
-      return 'Use letters and spaces only';
+      return 'Full name can only contain letters, spaces, and apostrophes';
     }
     return null;
   }
@@ -25,7 +40,7 @@ abstract final class AppValidators {
       return 'Email address is required';
     }
     if (!_emailRegex.hasMatch(trimmed)) {
-      return 'Enter a valid email address';
+      return 'Enter a valid email (e.g. name@example.com)';
     }
     return null;
   }
@@ -41,6 +56,13 @@ abstract final class AppValidators {
     return null;
   }
 
+  static String? validateLoginPassword(String? value) {
+    if ((value ?? '').isEmpty) {
+      return 'Please enter your password';
+    }
+    return null;
+  }
+
   static String? validatePassword(String? value) {
     final password = value ?? '';
     if (password.isEmpty) {
@@ -50,13 +72,13 @@ abstract final class AppValidators {
       return 'Password must be at least 8 characters';
     }
     if (!RegExp(r'[A-Z]').hasMatch(password)) {
-      return 'Include at least 1 uppercase letter';
+      return 'Include at least 1 uppercase letter (A-Z)';
     }
     if (!RegExp(r'[a-z]').hasMatch(password)) {
-      return 'Include at least 1 lowercase letter';
+      return 'Include at least 1 lowercase letter (a-z)';
     }
     if (!RegExp(r'\d').hasMatch(password)) {
-      return 'Include at least 1 number';
+      return 'Include at least 1 number (0-9)';
     }
     return null;
   }
