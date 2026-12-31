@@ -40,8 +40,16 @@ enum _CultureTab { heritage, villages, festivals, food, crafts, monuments }
 
 class _CultureScreenState extends State<CultureScreen> {
   final MockWeavoraRepository _repository = const MockWeavoraRepository();
+  final TextEditingController _searchController = TextEditingController();
   String _selectedState = 'All States';
+  String _searchQuery = '';
   _CultureTab _activeTab = _CultureTab.heritage;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _showMonumentDetail(HistoricalPlace place) {
     final textTheme = Theme.of(context).textTheme;
@@ -632,24 +640,81 @@ class _CultureScreenState extends State<CultureScreen> {
       },
     ];
 
-    final traditions = _selectedState == 'All States'
-        ? allTraditions
-        : allTraditions.where((t) => t.state == _selectedState).toList();
-    final villages = _selectedState == 'All States'
-        ? allVillages
-        : allVillages.where((v) => v.state == _selectedState).toList();
-    final festivals = _selectedState == 'All States'
-        ? allFestivals
-        : allFestivals.where((f) => f.state == _selectedState).toList();
-    final foods = _selectedState == 'All States'
-        ? allFoods
-        : allFoods.where((food) => food.state == _selectedState).toList();
-    final crafts = _selectedState == 'All States'
-        ? allCrafts
-        : allCrafts.where((craft) => craft.state == _selectedState).toList();
-    final monuments = _selectedState == 'All States'
-        ? allMonuments
-        : allMonuments.where((m) => m.state == _selectedState).toList();
+    final q = _searchQuery.trim().toLowerCase();
+
+    final traditions = allTraditions.where((t) {
+      final matchesState =
+          _selectedState == 'All States' || t.state == _selectedState;
+      final matchesQuery = q.isEmpty ||
+          t.title.toLowerCase().contains(q) ||
+          t.region.toLowerCase().contains(q) ||
+          t.state.toLowerCase().contains(q) ||
+          t.craftTechnique.toLowerCase().contains(q) ||
+          t.culturalSignificance.toLowerCase().contains(q);
+      return matchesState && matchesQuery;
+    }).toList();
+
+    final villages = allVillages.where((v) {
+      final matchesState =
+          _selectedState == 'All States' || v.state == _selectedState;
+      final matchesQuery = q.isEmpty ||
+          v.title.toLowerCase().contains(q) ||
+          v.village.toLowerCase().contains(q) ||
+          v.state.toLowerCase().contains(q) ||
+          v.practiceType.toLowerCase().contains(q) ||
+          v.description.toLowerCase().contains(q);
+      return matchesState && matchesQuery;
+    }).toList();
+
+    final festivals = allFestivals.where((f) {
+      final matchesState =
+          _selectedState == 'All States' || f.state == _selectedState;
+      final matchesQuery = q.isEmpty ||
+          f.name.toLowerCase().contains(q) ||
+          f.state.toLowerCase().contains(q) ||
+          f.celebrationType.toLowerCase().contains(q) ||
+          f.textileHighlight.toLowerCase().contains(q) ||
+          f.description.toLowerCase().contains(q);
+      return matchesState && matchesQuery;
+    }).toList();
+
+    final foods = allFoods.where((food) {
+      final matchesState =
+          _selectedState == 'All States' || food.state == _selectedState;
+      final matchesQuery = q.isEmpty ||
+          food.name.toLowerCase().contains(q) ||
+          food.region.toLowerCase().contains(q) ||
+          food.state.toLowerCase().contains(q) ||
+          food.mealType.toLowerCase().contains(q) ||
+          food.description.toLowerCase().contains(q);
+      return matchesState && matchesQuery;
+    }).toList();
+
+    final crafts = allCrafts.where((craft) {
+      final matchesState =
+          _selectedState == 'All States' || craft.state == _selectedState;
+      final matchesQuery = q.isEmpty ||
+          craft.name.toLowerCase().contains(q) ||
+          craft.region.toLowerCase().contains(q) ||
+          craft.state.toLowerCase().contains(q) ||
+          craft.craftType.toLowerCase().contains(q) ||
+          craft.material.toLowerCase().contains(q) ||
+          craft.description.toLowerCase().contains(q);
+      return matchesState && matchesQuery;
+    }).toList();
+
+    final monuments = allMonuments.where((m) {
+      final matchesState =
+          _selectedState == 'All States' || m.state == _selectedState;
+      final matchesQuery = q.isEmpty ||
+          m.name.toLowerCase().contains(q) ||
+          m.city.toLowerCase().contains(q) ||
+          m.state.toLowerCase().contains(q) ||
+          m.era.toLowerCase().contains(q) ||
+          m.architectureStyle.toLowerCase().contains(q) ||
+          m.description.toLowerCase().contains(q);
+      return matchesState && matchesQuery;
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -722,6 +787,25 @@ class _CultureScreenState extends State<CultureScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _searchQuery = value),
+            decoration: InputDecoration(
+              hintText: 'Search heritage, villages, festivals, food, crafts, places...',
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                      tooltip: 'Clear Search',
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    )
+                  : null,
             ),
           ),
           const SizedBox(height: AppSpacing.md),

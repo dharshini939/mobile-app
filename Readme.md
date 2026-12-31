@@ -2,6 +2,10 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 17 — Cultural Information Search
+
+- **Live Cultural Search ([culture_screen.dart](lib/features/culture/culture_screen.dart)):** Adds a search bar with instant filtering and clear action across all 6 cultural tabs (`Heritage`, `Villages`, `Festivals`, `Food`, `Crafts`, `Places`), matching names, regions, states, techniques, and descriptions alongside state chips.
+
 ## Phase 16 — Historical Places & Monuments
 
 - **Historical Place Model & Data ([historical_place.dart](lib/data/models/historical_place.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Highlights iconic Indian heritage monuments (`Brihadeeswarar Temple`, `Hampi Group of Monuments`, `Rani ki Vav Stepwell`, `Amer Fort & Sheesh Mahal`) with era, architecture style, and UNESCO status.

@@ -152,6 +152,22 @@ void main() {
     expect(find.text('Historical Places & Monuments'), findsOneWidget);
     expect(find.text('Brihadeeswarar Temple'), findsOneWidget);
 
+    // Search for cultural information (e.g., Hampi) and verify filtering.
+    await tester.enterText(
+      find.widgetWithText(
+        TextField,
+        'Search heritage, villages, festivals, food, crafts, places...',
+      ),
+      'Hampi',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Hampi Group of Monuments'), findsOneWidget);
+    expect(find.text('Brihadeeswarar Temple'), findsNothing);
+
+    await tester.tap(find.byTooltip('Clear Search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Brihadeeswarar Temple'), findsOneWidget);
+
     // Switch to Profile via NavigationBar.
     await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();
