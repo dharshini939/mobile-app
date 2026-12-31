@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../models/artisan.dart';
+import '../models/artisan_craft.dart';
 import '../models/festival_celebration.dart';
 import '../models/heritage_tradition.dart';
 import '../models/textile_product.dart';
@@ -587,6 +588,73 @@ class MockWeavoraRepository {
             AppColors.roseMadder,
             AppColors.saffronGold,
             AppColors.midnightIndigo,
+          ],
+        ),
+      ];
+
+  List<ArtisanCraft> getArtsAndCrafts() => const <ArtisanCraft>[
+        ArtisanCraft(
+          id: 'craft-01',
+          name: 'Jaipur Blue Pottery',
+          craftType: 'Pottery',
+          region: 'Jaipur',
+          state: 'Rajasthan',
+          material: 'Quartz Stone Powder & Glass Glaze',
+          technique: 'Hand-molded dough-like paste fired at low temperature',
+          description:
+              'Turquoise and cobalt floral motifs painted with mineral oxides onto translucent quartz-based pottery without using clay.',
+          palette: [
+            AppColors.deepIndigo,
+            AppColors.warmIvory,
+            AppColors.saffronGold,
+          ],
+        ),
+        ArtisanCraft(
+          id: 'craft-02',
+          name: 'Molela Terracotta Plaques',
+          craftType: 'Pottery & Clay',
+          region: 'Molela',
+          state: 'Rajasthan',
+          material: 'Riverbank Clay & Donkey-Dung Temper',
+          technique: 'Hollow-relief hand sculpting and open-kiln firing',
+          description:
+              'Votive relief plaques depicting folk deities, rural processions, and nature spirits sculpted from local river clay.',
+          palette: [
+            AppColors.terracotta,
+            AppColors.rawLinen,
+            AppColors.loomCharcoal,
+          ],
+        ),
+        ArtisanCraft(
+          id: 'craft-03',
+          name: 'Channapatna Lacquerware',
+          craftType: 'Woodcraft',
+          region: 'Channapatna',
+          state: 'Karnataka',
+          material: 'Ivory Wood & Vegetable Lac Dyes',
+          technique: 'Lathe turning with natural lac friction polishing',
+          description:
+              'Smooth, child-safe wooden toys and vessels colored with turmeric, indigo, and kumkum-derived natural lac.',
+          palette: [
+            AppColors.saffronGold,
+            AppColors.roseMadder,
+            AppColors.sageLeaf,
+          ],
+        ),
+        ArtisanCraft(
+          id: 'craft-04',
+          name: 'Kondapalli Wooden Toys',
+          craftType: 'Handicraft',
+          region: 'Kondapalli',
+          state: 'Andhra Pradesh',
+          material: 'Tella Poniki Softwood & Tamarind Paste',
+          technique: 'Hand carving, sawdust-paste joining, and natural pigmenting',
+          description:
+              'Lightweight carved figurines celebrating village artisans, dancers, and mythological stories.',
+          palette: [
+            AppColors.terracotta,
+            AppColors.saffronGold,
+            AppColors.deepIndigo,
           ],
         ),
       ];

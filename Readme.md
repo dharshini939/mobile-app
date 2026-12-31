@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 15 — Arts, Pottery & Handicrafts
+
+- **Artisan Craft Model & Data ([artisan_craft.dart](lib/data/models/artisan_craft.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Showcases regional pottery, woodcraft, and handicrafts (`Jaipur Blue Pottery`, `Molela Terracotta Plaques`, `Channapatna Lacquerware`, `Kondapalli Wooden Toys`) with materials and techniques.
+- **Culture Crafts Tab ([culture_screen.dart](lib/features/culture/culture_screen.dart)):** Adds the **Crafts** segment alongside **Heritage**, **Villages**, **Festivals**, and **Food** with state filtering and craft detail sheets.
+
 ## Phase 14 — Regional Food & Traditional Recipes
 
 - **Food & Recipe Model ([traditional_food.dart](lib/data/models/traditional_food.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Documents regional dishes (`Sakkarai Pongal`, `Sarvapindi`, `Siddu`, `Banarasi Tamatar Chaat`) with prep time, ingredients, and step-by-step traditional preparation.
@@ -96,6 +101,7 @@ lib/
 ├── data/
 │   ├── models/
 │   │   ├── artisan.dart          # Artisan profile model
+│   │   ├── artisan_craft.dart    # Arts, pottery & handicrafts model
 │   │   ├── festival_celebration.dart # Festivals & celebrations model
 │   │   ├── heritage_tradition.dart # Indian culture & heritage model
 │   │   ├── textile_product.dart  # Handloom product model

@@ -142,6 +142,11 @@ void main() {
     expect(find.text('Regional Food & Traditional Recipes'), findsOneWidget);
     expect(find.text('Sakkarai Pongal'), findsOneWidget);
 
+    await tester.tap(find.text('Crafts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Traditional Arts, Pottery & Handicrafts'), findsOneWidget);
+    expect(find.text('Jaipur Blue Pottery'), findsOneWidget);
+
     // Switch to Profile via NavigationBar.
     await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();

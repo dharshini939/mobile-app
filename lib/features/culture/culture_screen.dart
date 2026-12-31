@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../data/models/artisan_craft.dart';
 import '../../data/models/festival_celebration.dart';
 import '../../data/models/heritage_tradition.dart';
 import '../../data/models/traditional_food.dart';
@@ -34,12 +35,111 @@ class CultureScreen extends StatefulWidget {
   State<CultureScreen> createState() => _CultureScreenState();
 }
 
-enum _CultureTab { heritage, villages, festivals, food }
+enum _CultureTab { heritage, villages, festivals, food, crafts }
 
 class _CultureScreenState extends State<CultureScreen> {
   final MockWeavoraRepository _repository = const MockWeavoraRepository();
   String _selectedState = 'All States';
   _CultureTab _activeTab = _CultureTab.heritage;
+
+  void _showCraftDetail(ArtisanCraft craft) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WeaveArtworkBox(
+                structure: 'Twill Weave',
+                palette: craft.palette,
+                height: 112,
+                density: 12,
+                borderRadius: AppRadii.md,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: CraftStatPill(
+                      icon: Icons.palette_outlined,
+                      label: '${craft.region}, ${craft.state}',
+                      backgroundColor: Colors.black.withAlpha(145),
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                craft.name,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  CraftStatPill(
+                    icon: Icons.category_outlined,
+                    label: craft.craftType,
+                    backgroundColor: colorScheme.primaryContainer,
+                    foregroundColor: colorScheme.onPrimaryContainer,
+                  ),
+                  CraftStatPill(
+                    icon: Icons.layers_outlined,
+                    label: craft.material,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'Technique',
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                craft.technique,
+                style: textTheme.bodyMedium?.copyWith(height: 1.45),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                craft.description,
+                style: textTheme.bodyMedium?.copyWith(height: 1.45),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    widget.onExploreDiscover();
+                  },
+                  icon: const Icon(Icons.explore_outlined),
+                  label: const Text('Explore Artisan Marketplace'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   void _showFoodRecipe(TraditionalFood food) {
     final textTheme = Theme.of(context).textTheme;
@@ -422,6 +522,7 @@ class _CultureScreenState extends State<CultureScreen> {
     final allVillages = _repository.getVillageTraditions();
     final allFestivals = _repository.getFestivals();
     final allFoods = _repository.getTraditionalFoods();
+    final allCrafts = _repository.getArtsAndCrafts();
     final states = <String>[
       'All States',
       ...{
@@ -429,6 +530,7 @@ class _CultureScreenState extends State<CultureScreen> {
         ...allVillages.map((v) => v.state),
         ...allFestivals.map((f) => f.state),
         ...allFoods.map((food) => food.state),
+        ...allCrafts.map((craft) => craft.state),
       },
     ];
 
@@ -444,6 +546,9 @@ class _CultureScreenState extends State<CultureScreen> {
     final foods = _selectedState == 'All States'
         ? allFoods
         : allFoods.where((food) => food.state == _selectedState).toList();
+    final crafts = _selectedState == 'All States'
+        ? allCrafts
+        : allCrafts.where((craft) => craft.state == _selectedState).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -540,6 +645,11 @@ class _CultureScreenState extends State<CultureScreen> {
                 value: _CultureTab.food,
                 icon: Icon(Icons.restaurant_outlined),
                 label: Text('Food'),
+              ),
+              ButtonSegment<_CultureTab>(
+                value: _CultureTab.crafts,
+                icon: Icon(Icons.palette_outlined),
+                label: Text('Crafts'),
               ),
             ],
             selected: <_CultureTab>{_activeTab},
@@ -731,7 +841,7 @@ class _CultureScreenState extends State<CultureScreen> {
                 ),
               ),
             ),
-          ] else ...[
+          ] else if (_activeTab == _CultureTab.food) ...[
             SectionHeader(
               title: 'Traditional Festivals & Celebrations',
               subtitle: '${festivals.length} regional celebrations',
@@ -813,7 +923,7 @@ class _CultureScreenState extends State<CultureScreen> {
                 ),
               ),
             ),
-          ] else ...[
+          ] else if (_activeTab == _CultureTab.food) ...[
             SectionHeader(
               title: 'Regional Food & Traditional Recipes',
               subtitle: '${foods.length} heritage dishes & recipes',
@@ -879,6 +989,88 @@ class _CultureScreenState extends State<CultureScreen> {
                               const SizedBox(height: 6),
                               Text(
                                 food.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ] else ...[
+            SectionHeader(
+              title: 'Traditional Arts, Pottery & Handicrafts',
+              subtitle: '${crafts.length} regional craft forms',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ...crafts.map(
+              (craft) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _showCraftDetail(craft),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WeaveArtworkBox(
+                          structure: 'Twill Weave',
+                          palette: craft.palette,
+                          height: 82,
+                          density: 12,
+                          borderRadius: 0,
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CraftStatPill(
+                                  icon: Icons.location_on_outlined,
+                                  label: '${craft.region}, ${craft.state}',
+                                  backgroundColor: Colors.black.withAlpha(145),
+                                  foregroundColor: Colors.white,
+                                ),
+                                CraftStatPill(
+                                  icon: Icons.palette_outlined,
+                                  label: craft.craftType,
+                                  backgroundColor: AppColors.saffronGold,
+                                  foregroundColor: AppColors.loomCharcoal,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                craft.name,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                craft.material,
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                craft.description,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.bodySmall?.copyWith(
