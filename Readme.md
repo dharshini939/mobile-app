@@ -93,11 +93,13 @@ lib/
 
 ---
 
-## Getting Started & Testing
+## Getting Started & Deployment
 
 ```bash
 flutter pub get
 flutter analyze
 flutter test
-flutter run
+flutter build apk --release
 ```
+
+- **Automated APK Build (CI/CD):** `.github/workflows/build-apk.yml` runs `flutter analyze`, `flutter test`, and `flutter build apk --release` on every push to `main` and uploads `weavora-release-apk`.
