@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../data/models/festival_celebration.dart';
 import '../../data/models/heritage_tradition.dart';
 import '../../data/models/village_tradition.dart';
 import '../../data/repositories/mock_weavora_repository.dart';
@@ -32,10 +33,89 @@ class CultureScreen extends StatefulWidget {
   State<CultureScreen> createState() => _CultureScreenState();
 }
 
+enum _CultureTab { heritage, villages, festivals }
+
 class _CultureScreenState extends State<CultureScreen> {
   final MockWeavoraRepository _repository = const MockWeavoraRepository();
   String _selectedState = 'All States';
-  bool _showVillageTraditions = false;
+  _CultureTab _activeTab = _CultureTab.heritage;
+
+  void _showFestivalDetail(FestivalCelebration festival) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WeaveArtworkBox(
+                structure: 'Jacquard Motif',
+                palette: festival.palette,
+                height: 112,
+                density: 13,
+                borderRadius: AppRadii.md,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: CraftStatPill(
+                      icon: Icons.celebration_outlined,
+                      label: '${festival.state} • ${festival.monthSeason}',
+                      backgroundColor: Colors.black.withAlpha(145),
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                festival.name,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              CraftStatPill(
+                icon: Icons.checkroom_outlined,
+                label: festival.textileHighlight,
+                backgroundColor: colorScheme.primaryContainer,
+                foregroundColor: colorScheme.onPrimaryContainer,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                festival.description,
+                style: textTheme.bodyMedium?.copyWith(height: 1.5),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    widget.onExploreDiscover();
+                  },
+                  icon: const Icon(Icons.explore_outlined),
+                  label: const Text('Explore Festive Weaves'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   void _showVillageDetail(VillageTradition village) {
     final textTheme = Theme.of(context).textTheme;
@@ -227,11 +307,13 @@ class _CultureScreenState extends State<CultureScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final allTraditions = _repository.getHeritageTraditions();
     final allVillages = _repository.getVillageTraditions();
+    final allFestivals = _repository.getFestivals();
     final states = <String>[
       'All States',
       ...{
         ...allTraditions.map((t) => t.state),
         ...allVillages.map((v) => v.state),
+        ...allFestivals.map((f) => f.state),
       },
     ];
 
@@ -241,6 +323,9 @@ class _CultureScreenState extends State<CultureScreen> {
     final villages = _selectedState == 'All States'
         ? allVillages
         : allVillages.where((v) => v.state == _selectedState).toList();
+    final festivals = _selectedState == 'All States'
+        ? allFestivals
+        : allFestivals.where((f) => f.state == _selectedState).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -316,22 +401,27 @@ class _CultureScreenState extends State<CultureScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          SegmentedButton<bool>(
-            segments: const <ButtonSegment<bool>>[
-              ButtonSegment<bool>(
-                value: false,
+          SegmentedButton<_CultureTab>(
+            segments: const <ButtonSegment<_CultureTab>>[
+              ButtonSegment<_CultureTab>(
+                value: _CultureTab.heritage,
                 icon: Icon(Icons.temple_hindu_outlined),
-                label: Text('Heritage Lineages'),
+                label: Text('Heritage'),
               ),
-              ButtonSegment<bool>(
-                value: true,
+              ButtonSegment<_CultureTab>(
+                value: _CultureTab.villages,
                 icon: Icon(Icons.cottage_outlined),
-                label: Text('Village Traditions'),
+                label: Text('Villages'),
+              ),
+              ButtonSegment<_CultureTab>(
+                value: _CultureTab.festivals,
+                icon: Icon(Icons.celebration_outlined),
+                label: Text('Festivals'),
               ),
             ],
-            selected: <bool>{_showVillageTraditions},
+            selected: <_CultureTab>{_activeTab},
             onSelectionChanged: (selection) {
-              setState(() => _showVillageTraditions = selection.first);
+              setState(() => _activeTab = selection.first);
             },
           ),
           const SizedBox(height: AppSpacing.md),
@@ -352,7 +442,7 @@ class _CultureScreenState extends State<CultureScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          if (!_showVillageTraditions) ...[
+          if (_activeTab == _CultureTab.heritage) ...[
             SectionHeader(
               title: 'Cultural & Heritage Lineages',
               subtitle: '${traditions.length} regional traditions documented',
@@ -436,7 +526,7 @@ class _CultureScreenState extends State<CultureScreen> {
                 ),
               ),
             ),
-          ] else ...[
+          ] else if (_activeTab == _CultureTab.villages) ...[
             SectionHeader(
               title: 'Village Lifestyle & Practices',
               subtitle: '${villages.length} living rural craft traditions',
@@ -502,6 +592,88 @@ class _CultureScreenState extends State<CultureScreen> {
                               const SizedBox(height: 6),
                               Text(
                                 village.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ] else ...[
+            SectionHeader(
+              title: 'Traditional Festivals & Celebrations',
+              subtitle: '${festivals.length} regional celebrations',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ...festivals.map(
+              (festival) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _showFestivalDetail(festival),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WeaveArtworkBox(
+                          structure: 'Jacquard Motif',
+                          palette: festival.palette,
+                          height: 82,
+                          density: 12,
+                          borderRadius: 0,
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CraftStatPill(
+                                  icon: Icons.location_on_outlined,
+                                  label: festival.state,
+                                  backgroundColor: Colors.black.withAlpha(145),
+                                  foregroundColor: Colors.white,
+                                ),
+                                CraftStatPill(
+                                  icon: Icons.calendar_month_outlined,
+                                  label: festival.monthSeason,
+                                  backgroundColor: AppColors.saffronGold,
+                                  foregroundColor: AppColors.loomCharcoal,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                festival.name,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${festival.celebrationType} • ${festival.textileHighlight}',
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                festival.description,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.bodySmall?.copyWith(

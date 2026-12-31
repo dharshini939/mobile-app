@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../models/artisan.dart';
+import '../models/festival_celebration.dart';
 import '../models/heritage_tradition.dart';
 import '../models/textile_product.dart';
 import '../models/village_tradition.dart';
@@ -415,6 +416,69 @@ class MockWeavoraRepository {
             AppColors.saffronGold,
             AppColors.terracotta,
             AppColors.sageLeaf,
+          ],
+        ),
+      ];
+
+  List<FestivalCelebration> getFestivals() => const <FestivalCelebration>[
+        FestivalCelebration(
+          id: 'fes-01',
+          name: 'Pongal & Loom Puja',
+          state: 'Tamil Nadu',
+          monthSeason: 'January • Harvest',
+          celebrationType: 'Harvest & Craft Gratitude',
+          textileHighlight: 'Kanchipuram Silk & Chettinad Cotton',
+          description:
+              'Four-day harvest celebration where families boil sweet pongal in clay pots, decorate looms with turmeric and sugarcane, and wear crisp new handloom sarees and dhotis.',
+          palette: [
+            AppColors.saffronGold,
+            AppColors.terracotta,
+            AppColors.sageLeaf,
+          ],
+        ),
+        FestivalCelebration(
+          id: 'fes-02',
+          name: 'Bathukamma Floral Festival',
+          state: 'Telangana',
+          monthSeason: 'September–October • Autumn',
+          celebrationType: 'Floral & Folk Celebration',
+          textileHighlight: 'Pochampally Double Ikat & Gadwal',
+          description:
+              'Women stack concentric seasonal wildflowers into vibrant temple-like towers, singing folk songs in bright handwoven ikat and silk attire.',
+          palette: [
+            AppColors.roseMadder,
+            AppColors.saffronGold,
+            AppColors.deepIndigo,
+          ],
+        ),
+        FestivalCelebration(
+          id: 'fes-03',
+          name: 'Kullu Dussehra Fair',
+          state: 'Himachal Pradesh',
+          monthSeason: 'October • Mountain Autumn',
+          celebrationType: 'Valley Heritage Gathering',
+          textileHighlight: 'Kullu Kinnauri Wool & Pashmina',
+          description:
+              'A week-long Himalayan gathering of village deities, folk music, and handloom bazaars showcasing brightly bordered woollen shawls.',
+          palette: [
+            AppColors.deepIndigo,
+            AppColors.terracotta,
+            AppColors.rawLinen,
+          ],
+        ),
+        FestivalCelebration(
+          id: 'fes-04',
+          name: 'Dev Deepawali on the Ghats',
+          state: 'Uttar Pradesh',
+          monthSeason: 'November • Kartik Purnima',
+          celebrationType: 'Festival of Lights',
+          textileHighlight: 'Banarasi Kadwa Zari Brocade',
+          description:
+              'Millions of earthen diyas illuminate the Varanasi ghats while weaver quarters celebrate with classical music and ceremonial brocade.',
+          palette: [
+            AppColors.saffronGold,
+            AppColors.midnightIndigo,
+            AppColors.terracotta,
           ],
         ),
       ];

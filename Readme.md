@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 13 — Traditional Festivals & Celebrations
+
+- **Festival Model & Data ([festival_celebration.dart](lib/data/models/festival_celebration.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Showcases regional Indian celebrations (`Pongal & Loom Puja`, `Bathukamma Floral Festival`, `Kullu Dussehra Fair`, `Dev Deepawali on the Ghats`) with seasonality and handloom highlights.
+- **Culture 3-Tab Switcher ([culture_screen.dart](lib/features/culture/culture_screen.dart)):** Segmented view across **Heritage**, **Villages**, and **Festivals** with state filtering and celebration detail sheets.
+
 ## Phase 12 — Village Traditions & Lifestyle
 
 - **Village Traditions Model & Data ([village_tradition.dart](lib/data/models/village_tradition.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Captures rural weaving rhythms and community practices (`Dawn Pit-Loom Courtyard Weaving`, `Fermented Natural Indigo Vatting`, `Street-Side Warp Sizing`, `Harvest Loom Blessing & Pongal`).
@@ -86,6 +91,7 @@ lib/
 ├── data/
 │   ├── models/
 │   │   ├── artisan.dart          # Artisan profile model
+│   │   ├── festival_celebration.dart # Festivals & celebrations model
 │   │   ├── heritage_tradition.dart # Indian culture & heritage model
 │   │   ├── textile_product.dart  # Handloom product model
 │   │   ├── user_profile.dart     # Registered member account model
