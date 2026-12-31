@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weavora/app/app.dart';
 import 'package:weavora/core/constants/app_constants.dart';
+import 'package:weavora/core/services/app_database.dart';
 import 'package:weavora/core/services/auth_service.dart';
 import 'package:weavora/core/utils/validators.dart';
 import 'package:weavora/data/models/user_profile.dart';
+import 'package:weavora/data/models/weave_pattern.dart';
 import 'package:weavora/shared/widgets/weavora_logo.dart';
 import 'package:weavora/shared/widgets/weavora_navigation_drawer.dart';
 
@@ -33,6 +37,50 @@ void main() {
         AppValidators.validateConfirmPassword('Weavora2026', 'Weavora2026'),
         isNull,
       );
+    });
+  });
+
+  group('AppDatabase', () {
+    test('persists user accounts, saved products, blueprints, and theme', () {
+      final tempDir = Directory.systemTemp.createTempSync('weavora_db_test_');
+      final dbPath = '${tempDir.path}/weavora_db.json';
+
+      final db = AppDatabase(storagePath: dbPath);
+      final auth = AuthService(database: db);
+
+      final profile = UserProfile(
+        fullName: 'Meera Weaver',
+        email: 'meera@weavora.io',
+        phone: '9876543210',
+        role: 'Designer',
+        preferredCraft: 'Ikat & Patola',
+        registeredAt: DateTime(2026, 12, 31, 14, 0),
+      );
+
+      auth.registerUser(profile: profile, password: 'Weavora2026');
+      db.toggleSavedProduct('prd-02');
+      db.addBlueprint(
+        const WeavePattern(
+          id: 'pat-test',
+          name: 'Indigo Draft',
+          structure: 'Double Ikat',
+          description: 'Test blueprint',
+          warpCount: 100,
+          weftCount: 90,
+          palette: [Color(0xFF1F324D)],
+        ),
+      );
+      db.setDarkMode(true);
+
+      // Re-open database from disk and verify persistence.
+      final reloaded = AppDatabase(storagePath: dbPath);
+      expect(reloaded.findAccount('meera@weavora.io')?.profile.fullName, 'Meera Weaver');
+      expect(reloaded.savedProductIds.contains('prd-02'), isTrue);
+      expect(reloaded.savedBlueprints.length, 1);
+      expect(reloaded.savedBlueprints.first.name, 'Indigo Draft');
+      expect(reloaded.isDarkMode, isTrue);
+
+      tempDir.deleteSync(recursive: true);
     });
   });
 

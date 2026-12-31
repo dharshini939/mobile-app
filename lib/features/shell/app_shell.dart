@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_sections.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/services/app_database.dart';
 import '../../core/services/auth_service.dart';
 import '../../data/models/weave_pattern.dart';
 import '../../shared/widgets/quick_navigation_menu.dart';
@@ -37,16 +38,17 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final AuthService _authService = AuthService();
+  late final AppDatabase _database;
+  late final AuthService _authService;
 
   late int _currentIndex;
   String _selectedCategory = AppConstants.craftCategories.first;
-  final Set<String> _savedProductIds = <String>{'prd-01'};
-  final List<WeavePattern> _savedBlueprints = <WeavePattern>[];
 
   @override
   void initState() {
     super.initState();
+    _database = AppDatabase();
+    _authService = AuthService(database: _database);
     _currentIndex = widget.initialTabIndex.clamp(
       0,
       WeavoraSection.values.length - 1,
@@ -59,15 +61,13 @@ class _AppShellState extends State<AppShell> {
 
   void _toggleSavedProduct(String productId) {
     setState(() {
-      if (!_savedProductIds.add(productId)) {
-        _savedProductIds.remove(productId);
-      }
+      _database.toggleSavedProduct(productId);
     });
   }
 
   void _saveBlueprint(WeavePattern blueprint) {
     setState(() {
-      _savedBlueprints.insert(0, blueprint);
+      _database.addBlueprint(blueprint);
     });
   }
 
@@ -181,10 +181,12 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final session = _authService.currentSession;
+    final savedProductIds = _database.savedProductIds;
+    final savedBlueprints = _database.savedBlueprints;
 
     final pages = <Widget>[
       HomeScreen(
-        savedProductIds: _savedProductIds,
+        savedProductIds: savedProductIds,
         onToggleSaved: _toggleSavedProduct,
         isDarkMode: widget.isDarkMode,
         onToggleTheme: widget.onToggleTheme,
@@ -197,8 +199,8 @@ class _AppShellState extends State<AppShell> {
       ),
       DashboardScreen(
         session: session,
-        savedProductIds: _savedProductIds,
-        savedBlueprints: _savedBlueprints,
+        savedProductIds: savedProductIds,
+        savedBlueprints: savedBlueprints,
         isDarkMode: widget.isDarkMode,
         onToggleTheme: widget.onToggleTheme,
         onOpenMenu: _openDrawer,
@@ -212,7 +214,7 @@ class _AppShellState extends State<AppShell> {
         selectedCategory: _selectedCategory,
         onCategoryChanged: (category) =>
             setState(() => _selectedCategory = category),
-        savedProductIds: _savedProductIds,
+        savedProductIds: savedProductIds,
         onToggleSaved: _toggleSavedProduct,
         isDarkMode: widget.isDarkMode,
         onToggleTheme: widget.onToggleTheme,
@@ -232,7 +234,7 @@ class _AppShellState extends State<AppShell> {
         onExploreDiscover: () => _selectTab(WeavoraSection.discover.tabIndex),
       ),
       WeaveStudioScreen(
-        savedBlueprintsCount: _savedBlueprints.length,
+        savedBlueprintsCount: savedBlueprints.length,
         onSaveBlueprint: _saveBlueprint,
         onOpenMenu: _openDrawer,
         onOpenQuickMenu: _openQuickMenu,
@@ -240,8 +242,8 @@ class _AppShellState extends State<AppShell> {
       ProfileScreen(
         session: session,
         remainingSessionTime: _authService.remainingSessionTime,
-        savedProductIds: _savedProductIds,
-        savedBlueprints: _savedBlueprints,
+        savedProductIds: savedProductIds,
+        savedBlueprints: savedBlueprints,
         onRemoveSaved: _toggleSavedProduct,
         onOpenLogin: _openLogin,
         onOpenRegistration: _openRegistration,
@@ -259,8 +261,8 @@ class _AppShellState extends State<AppShell> {
       key: _scaffoldKey,
       drawer: WeavoraNavigationDrawer(
         currentIndex: _currentIndex,
-        savedCount: _savedProductIds.length,
-        blueprintsCount: _savedBlueprints.length,
+        savedCount: savedProductIds.length,
+        blueprintsCount: savedBlueprints.length,
         isDarkMode: widget.isDarkMode,
         registeredUserName: session?.profile.fullName,
         onSelectSection: _selectTab,
@@ -279,7 +281,7 @@ class _AppShellState extends State<AppShell> {
         onDestinationSelected: _selectTab,
         destinations: WeavoraSection.values.map((section) {
           final isProfile = section == WeavoraSection.profile;
-          final badgeCount = _savedProductIds.length;
+          final badgeCount = savedProductIds.length;
           return NavigationDestination(
             icon: isProfile
                 ? Badge(

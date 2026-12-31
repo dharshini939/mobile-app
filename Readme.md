@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 19 — Local Database & Persistence
+
+- **App Database ([app_database.dart](lib/core/services/app_database.dart)):** JSON-backed local database storing and managing user accounts (`StoredAccountRecord`), saved textile IDs, custom `WeavePattern` studio blueprints, and theme preferences.
+- **Model Serialization ([user_profile.dart](lib/data/models/user_profile.dart), [weave_pattern.dart](lib/data/models/weave_pattern.dart)):** Added `toJson()` / `fromJson()` and wired `AppDatabase` into `AuthService` and `AppShell`.
+
 ## Phase 18 — Cultural Heritage Gallery
 
 - **Gallery Model & Data ([gallery_item.dart](lib/data/models/gallery_item.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Curates 6 visual heritage cards (`Temple Border Korvai`, `Pochampally Diamond Ikat`, `Jaipur Cobalt Glaze`, `Vittala Stone Chariot`, `Kullu Kinnauri Bands`, `Rani ki Vav Geometry`).
@@ -105,6 +110,7 @@ lib/
 │   ├── constants/
 │   │   └── app_constants.dart    # Brand, layout, and domain constants
 │   ├── services/
+│   │   ├── app_database.dart     # Local JSON database for user & app data
 │   │   └── auth_service.dart     # Salted hashing, lockout & session auth
 │   ├── theme/
 │   │   ├── app_colors.dart       # Handloom-inspired color palette

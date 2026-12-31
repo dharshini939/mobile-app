@@ -38,4 +38,29 @@ class WeavePattern {
       palette: palette ?? this.palette,
     );
   }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'name': name,
+        'structure': structure,
+        'description': description,
+        'warpCount': warpCount,
+        'weftCount': weftCount,
+        'palette': palette.map((c) => c.toARGB32()).toList(),
+      };
+
+  factory WeavePattern.fromJson(Map<String, dynamic> json) {
+    final rawPalette = (json['palette'] as List<dynamic>? ?? const <dynamic>[])
+        .map((value) => Color((value as num).toInt()))
+        .toList();
+    return WeavePattern(
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      structure: json['structure'] as String? ?? 'Plain Weave',
+      description: json['description'] as String? ?? '',
+      warpCount: (json['warpCount'] as num?)?.toInt() ?? 80,
+      weftCount: (json['weftCount'] as num?)?.toInt() ?? 80,
+      palette: rawPalette,
+    );
+  }
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import '../../data/models/user_profile.dart';
+import 'app_database.dart';
 
 /// Authenticated user session metadata with expiry tracking.
 class AuthSession {
@@ -47,12 +48,15 @@ class _StoredCredential {
   final String hashHex;
 }
 
-/// In-memory secure authentication service using random salts, iterated
-/// SHA-256 key derivation, constant-time verification, and lockout cooldown.
+/// Authentication service backed by [AppDatabase] using random salts,
+/// iterated SHA-256 key derivation, constant-time verification, and lockout.
 class AuthService {
-  AuthService({DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now {
-    _seedDemoAccount();
+  AuthService({AppDatabase? database, DateTime Function()? clock})
+      : _database = database ?? AppDatabase(),
+        _clock = clock ?? DateTime.now {
+    if (_database.findAccount(demoEmail) == null) {
+      _seedDemoAccount();
+    }
   }
 
   static const int maxFailedAttempts = 5;
@@ -62,9 +66,9 @@ class AuthService {
   static const String demoEmail = 'aarav.collector@weavora.app';
   static const String demoPasscode = 'Weavora2026';
 
+  final AppDatabase _database;
   final DateTime Function() _clock;
   final Random _secureRandom = Random.secure();
-  final Map<String, _StoredCredential> _accounts = <String, _StoredCredential>{};
 
   int _failedAttempts = 0;
   DateTime? _lockedUntil;
@@ -133,10 +137,12 @@ class AuthService {
     final saltHex = _toHex(saltBytes);
     final hashHex = _deriveKey(password, saltBytes);
 
-    _accounts[normalizedEmail] = _StoredCredential(
-      profile: profile,
-      saltHex: saltHex,
-      hashHex: hashHex,
+    _database.upsertAccount(
+      StoredAccountRecord(
+        profile: profile,
+        saltHex: saltHex,
+        hashHex: hashHex,
+      ),
     );
 
     final session = _issueSession(profile, rememberMe: false);
@@ -164,7 +170,7 @@ class AuthService {
     }
 
     final normalizedEmail = email.trim().toLowerCase();
-    final stored = _accounts[normalizedEmail];
+    final stored = _database.findAccount(normalizedEmail);
 
     var verified = false;
     if (stored != null) {
@@ -207,13 +213,17 @@ class AuthService {
     if (session == null) return null;
 
     final oldKey = session.profile.email.trim().toLowerCase();
-    final newKey = updatedProfile.email.trim().toLowerCase();
-    final existing = _accounts.remove(oldKey);
+    final existing = _database.findAccount(oldKey);
     if (existing != null) {
-      _accounts[newKey] = _StoredCredential(
-        profile: updatedProfile,
-        saltHex: existing.saltHex,
-        hashHex: existing.hashHex,
+      if (oldKey != updatedProfile.email.trim().toLowerCase()) {
+        _database.removeAccount(oldKey);
+      }
+      _database.upsertAccount(
+        StoredAccountRecord(
+          profile: updatedProfile,
+          saltHex: existing.saltHex,
+          hashHex: existing.hashHex,
+        ),
       );
     }
 
