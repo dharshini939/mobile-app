@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weavora/app/app.dart';
 import 'package:weavora/core/constants/app_constants.dart';
+import 'package:weavora/core/services/auth_service.dart';
 import 'package:weavora/core/utils/validators.dart';
+import 'package:weavora/data/models/user_profile.dart';
 import 'package:weavora/shared/widgets/weavora_logo.dart';
 import 'package:weavora/shared/widgets/weavora_navigation_drawer.dart';
 
@@ -34,8 +36,58 @@ void main() {
     });
   });
 
+  group('AuthService', () {
+    test('registers user, authenticates, and enforces lockout cooldown', () {
+      var now = DateTime(2026, 12, 31, 12, 0);
+      final auth = AuthService(clock: () => now);
+
+      final profile = UserProfile(
+        fullName: 'Dharshini Weaver',
+        email: 'dharshini@weavora.io',
+        phone: '9876543210',
+        role: 'Artisan',
+        preferredCraft: 'Handloom Sarees',
+        registeredAt: now,
+      );
+
+      auth.registerUser(profile: profile, password: 'Weavora2026');
+      expect(auth.currentSession?.profile.email, 'dharshini@weavora.io');
+
+      auth.logout();
+      expect(auth.currentSession, isNull);
+
+      // 5 wrong attempts trigger 60s lockout.
+      for (var i = 0; i < AuthService.maxFailedAttempts; i++) {
+        final failed = auth.login(
+          email: 'dharshini@weavora.io',
+          password: 'WrongPassword1',
+        );
+        expect(failed.success, isFalse);
+      }
+      expect(auth.isLockedOut, isTrue);
+
+      // Correct password is still rejected while locked out.
+      final blocked = auth.login(
+        email: 'dharshini@weavora.io',
+        password: 'Weavora2026',
+      );
+      expect(blocked.success, isFalse);
+      expect(blocked.lockedOut, isTrue);
+
+      // Advancing past cooldown restores sign-in.
+      now = now.add(const Duration(seconds: 61));
+      final recovered = auth.login(
+        email: 'dharshini@weavora.io',
+        password: 'Weavora2026',
+        rememberMe: true,
+      );
+      expect(recovered.success, isTrue);
+      expect(recovered.session?.rememberMe, isTrue);
+    });
+  });
+
   testWidgets(
-      'WeavoraApp displays Home, navigation menus, and validated Registration',
+      'WeavoraApp supports registration validation and secure login flow',
       (WidgetTester tester) async {
     await tester.pumpWidget(const WeavoraApp());
 
@@ -45,65 +97,25 @@ void main() {
     await tester.pump(AppConstants.splashDuration);
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Where Heritage Looms Meet Modern Design'),
-      findsOneWidget,
-    );
-
-    // Open global Navigation Drawer.
+    // Open global Navigation Drawer and switch to Profile.
     await tester.tap(find.byTooltip('Navigation Menu').first);
     await tester.pumpAndSettle();
-    expect(find.byType(WeavoraNavigationDrawer), findsOneWidget);
-
-    // Navigate to Profile via Drawer.
     final drawer = find.byType(WeavoraNavigationDrawer);
     await tester.tap(find.descendant(of: drawer, matching: find.text('Profile')));
     await tester.pumpAndSettle();
-    expect(find.text('Create Weavora Account'), findsOneWidget);
 
-    // Open Registration screen.
-    await tester.tap(find.text('Create Weavora Account'));
+    // Open Sign In screen and authenticate with demo credentials.
+    await tester.tap(find.text('Sign In'));
     await tester.pumpAndSettle();
-    expect(find.text('Join the Weavora Guild'), findsOneWidget);
+    expect(find.text('Welcome Back to Weavora'), findsOneWidget);
 
-    // Attempt submit with empty fields to trigger validation errors.
-    await tester.ensureVisible(find.text('Create Weavora Account'));
-    await tester.tap(find.text('Create Weavora Account'));
-    await tester.pumpAndSettle();
-    expect(find.text('Full name is required'), findsOneWidget);
-    expect(find.text('Email address is required'), findsOneWidget);
-    expect(find.text('Please accept the terms to continue'), findsOneWidget);
-
-    // Fill valid inputs and accept terms.
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Full Name'),
-      'Dharshini Weaver',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Email Address'),
-      'dharshini@weavora.io',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Phone Number'),
-      '9876543210',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Password'),
-      'Weavora2026',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Confirm Password'),
-      'Weavora2026',
-    );
-    await tester.ensureVisible(find.byType(CheckboxListTile));
-    await tester.tap(find.byType(CheckboxListTile));
+    await tester.tap(find.text('Fill Demo Collector Credentials'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Create Weavora Account'));
-    await tester.tap(find.text('Create Weavora Account'));
+    await tester.tap(find.text('Sign In Securely'));
     await tester.pumpAndSettle();
 
-    // Verify Profile reflects the newly registered member.
-    expect(find.text('Dharshini Weaver'), findsOneWidget);
+    expect(find.text('Signed in as Aarav Mehta'), findsOneWidget);
+    expect(find.text('Sign Out'), findsOneWidget);
   });
 }

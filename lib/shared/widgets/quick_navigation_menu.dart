@@ -8,9 +8,12 @@ import '../../core/constants/app_constants.dart';
 Future<void> showQuickNavigationMenu({
   required BuildContext context,
   required int currentIndex,
+  bool isSignedIn = false,
   required ValueChanged<int> onSelectSection,
   required ValueChanged<String> onSelectCategory,
+  VoidCallback? onOpenLogin,
   VoidCallback? onOpenRegistration,
+  VoidCallback? onLogout,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -84,7 +87,24 @@ Future<void> showQuickNavigationMenu({
                 );
               }),
               const SizedBox(height: AppSpacing.sm),
-              if (onOpenRegistration != null) ...[
+              if (!isSignedIn && onOpenLogin != null)
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                  ),
+                  leading: Icon(Icons.login_rounded, color: colorScheme.primary),
+                  title: const Text(
+                    'Sign In to Weavora',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('Access your saved handloom collection'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onOpenLogin();
+                  },
+                ),
+              if (!isSignedIn && onOpenRegistration != null) ...[
                 ListTile(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadii.md),
@@ -106,6 +126,21 @@ Future<void> showQuickNavigationMenu({
                 ),
                 const SizedBox(height: AppSpacing.xs),
               ],
+              if (isSignedIn && onLogout != null)
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                  ),
+                  leading: Icon(Icons.logout_rounded, color: colorScheme.primary),
+                  title: const Text(
+                    'Sign Out',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onLogout();
+                  },
+                ),
               Text(
                 'Jump to Craft Category',
                 style: textTheme.labelLarge?.copyWith(

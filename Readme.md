@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 7 — Secure User Login
+
+- **Auth Service ([auth_service.dart](lib/core/services/auth_service.dart)):** Salted iterated SHA-256 credential derivation (`Random.secure()` 16-byte salt), constant-time verification, 5-attempt / 60-second brute-force lockout, and expiring sessions (`8h` standard / `7d` keep-signed-in).
+- **Login Screen ([login_screen.dart](lib/features/auth/login_screen.dart)):** Validated email/password login, password visibility toggle, lockout/error banner, remember-me checkbox, demo collector quick-fill, and sign-out integration across `ProfileScreen`, `WeavoraNavigationDrawer`, and `QuickNavigationMenu` (`/login`).
+
 ## Phase 6 — User Registration & Validation
 
 - **Account Model & Validators ([user_profile.dart](lib/data/models/user_profile.dart), [validators.dart](lib/core/utils/validators.dart)):** Validates full name, email format, 10–13 digit phone numbers, strong passwords (8+ chars, uppercase, lowercase, digit) with live strength meter, and password confirmation.
@@ -46,6 +51,8 @@ lib/
 ├── core/
 │   ├── constants/
 │   │   └── app_constants.dart    # Brand, layout, and domain constants
+│   ├── services/
+│   │   └── auth_service.dart     # Salted hashing, lockout & session auth
 │   ├── theme/
 │   │   ├── app_colors.dart       # Handloom-inspired color palette
 │   │   └── app_theme.dart        # Light & Dark Material 3 themes
@@ -64,6 +71,7 @@ lib/
 │   ├── artisans/
 │   │   └── artisans_screen.dart
 │   ├── auth/
+│   │   ├── login_screen.dart
 │   │   └── registration_screen.dart
 │   ├── home/
 │   │   └── home_screen.dart      # Editorial Home landing page

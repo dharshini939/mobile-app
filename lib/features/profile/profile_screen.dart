@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/textile_product.dart';
-import '../../data/models/user_profile.dart';
 import '../../data/models/weave_pattern.dart';
 import '../../data/repositories/mock_weavora_repository.dart';
 import '../../shared/widgets/section_header.dart';
@@ -15,22 +15,26 @@ import '../../shared/widgets/weave_pattern_painter.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
-    this.registeredUser,
+    this.session,
     required this.savedProductIds,
     required this.savedBlueprints,
     required this.onRemoveSaved,
+    required this.onOpenLogin,
     required this.onOpenRegistration,
+    required this.onLogout,
     required this.isDarkMode,
     required this.onToggleTheme,
     required this.onOpenMenu,
     required this.onOpenQuickMenu,
   });
 
-  final UserProfile? registeredUser;
+  final AuthSession? session;
   final Set<String> savedProductIds;
   final List<WeavePattern> savedBlueprints;
   final ValueChanged<String> onRemoveSaved;
+  final VoidCallback onOpenLogin;
   final VoidCallback onOpenRegistration;
+  final VoidCallback onLogout;
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
   final VoidCallback onOpenMenu;
@@ -99,7 +103,7 @@ class ProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        registeredUser?.fullName ?? 'Weavora Collector',
+                        session?.profile.fullName ?? 'Weavora Collector',
                         style: textTheme.titleLarge?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -107,17 +111,17 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        registeredUser != null
-                            ? '${registeredUser!.role} • ${registeredUser!.email}'
-                            : 'Supporting regional handloom craft',
+                        session != null
+                            ? '${session!.profile.role} • ${session!.profile.email}'
+                            : 'Sign in or register to sync your collection',
                         style: textTheme.bodySmall?.copyWith(
                           color: AppColors.rawLinen.withAlpha(220),
                         ),
                       ),
-                      if (registeredUser != null) ...[
+                      if (session != null) ...[
                         const SizedBox(height: 4),
                         Text(
-                          'Craft focus: ${registeredUser!.preferredCraft}',
+                          '${session!.rememberMe ? '7-day' : '8-hour'} secure session • ${session!.profile.preferredCraft}',
                           style: textTheme.labelSmall?.copyWith(
                             color: AppColors.saffronGold,
                             fontWeight: FontWeight.w700,
@@ -131,32 +135,80 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: colorScheme.primaryContainer,
-                child: Icon(
-                  registeredUser == null
-                      ? Icons.person_add_alt_1_outlined
-                      : Icons.manage_accounts_outlined,
-                  color: colorScheme.primary,
+          if (session == null)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Member Access',
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Sign in securely or create a new Weavora account.',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: onOpenLogin,
+                            icon: const Icon(Icons.login_rounded),
+                            label: const Text('Sign In'),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: onOpenRegistration,
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(AppRadii.md),
+                              ),
+                            ),
+                            icon: const Icon(Icons.person_add_alt_1_outlined),
+                            label: const Text('Register'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              title: Text(
-                registeredUser == null
-                    ? 'Create Weavora Account'
-                    : 'Update Member Details',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+            )
+          else
+            Card(
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: colorScheme.secondaryContainer,
+                  child: Icon(
+                    Icons.verified_user_outlined,
+                    color: colorScheme.secondary,
+                  ),
+                ),
+                title: Text(
+                  'Signed in as ${session!.profile.fullName}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  '${session!.profile.email} • ${session!.profile.phone}',
+                ),
+                trailing: TextButton.icon(
+                  onPressed: onLogout,
+                  icon: const Icon(Icons.logout_rounded, size: 18),
+                  label: const Text('Sign Out'),
+                ),
               ),
-              subtitle: Text(
-                registeredUser == null
-                    ? 'Register as a Collector, Artisan, or Designer'
-                    : 'Signed in as ${registeredUser!.fullName} (${registeredUser!.phone})',
-              ),
-              trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
-              onTap: onOpenRegistration,
             ),
-          ),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [

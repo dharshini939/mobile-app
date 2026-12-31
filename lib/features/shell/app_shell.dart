@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_sections.dart';
 import '../../core/constants/app_constants.dart';
-import '../../data/models/user_profile.dart';
+import '../../core/services/auth_service.dart';
 import '../../data/models/weave_pattern.dart';
 import '../../shared/widgets/quick_navigation_menu.dart';
 import '../../shared/widgets/weavora_navigation_drawer.dart';
 import '../artisans/artisans_screen.dart';
+import '../auth/login_screen.dart';
 import '../auth/registration_screen.dart';
 import '../discover/discover_screen.dart';
 import '../home/home_screen.dart';
@@ -14,7 +15,7 @@ import '../profile/profile_screen.dart';
 import '../studio/weave_studio_screen.dart';
 
 /// Primary 5-tab navigation shell with a global Drawer, Quick Navigation Menu,
-/// and registration flow covering all Weavora sections.
+/// registration, and secure session-managed login.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
@@ -33,12 +34,12 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final AuthService _authService = AuthService();
 
   late int _currentIndex;
   String _selectedCategory = AppConstants.craftCategories.first;
   final Set<String> _savedProductIds = <String>{'prd-01'};
   final List<WeavePattern> _savedBlueprints = <WeavePattern>[];
-  UserProfile? _registeredUser;
 
   @override
   void initState() {
@@ -78,12 +79,36 @@ class _AppShellState extends State<AppShell> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => RegistrationScreen(
-          initialProfile: _registeredUser,
-          onRegistered: (profile) {
-            setState(() => _registeredUser = profile);
+          initialProfile: _authService.currentSession?.profile,
+          onRegistered: (profile, password) {
+            _authService.registerUser(
+              profile: profile,
+              password: password,
+            );
+            setState(() {});
           },
         ),
       ),
+    );
+  }
+
+  void _openLogin() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LoginScreen(
+          authService: _authService,
+          onAuthenticated: (_) => setState(() {}),
+          onNavigateToRegister: _openRegistration,
+        ),
+      ),
+    );
+  }
+
+  void _logout() {
+    _authService.logout();
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Signed out securely.')),
     );
   }
 
@@ -95,14 +120,19 @@ class _AppShellState extends State<AppShell> {
     showQuickNavigationMenu(
       context: context,
       currentIndex: _currentIndex,
+      isSignedIn: _authService.currentSession != null,
       onSelectSection: _selectTab,
       onSelectCategory: _openDiscoverWithCategory,
+      onOpenLogin: _openLogin,
       onOpenRegistration: _openRegistration,
+      onLogout: _logout,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final session = _authService.currentSession;
+
     final pages = <Widget>[
       HomeScreen(
         savedProductIds: _savedProductIds,
@@ -139,11 +169,13 @@ class _AppShellState extends State<AppShell> {
         onOpenQuickMenu: _openQuickMenu,
       ),
       ProfileScreen(
-        registeredUser: _registeredUser,
+        session: session,
         savedProductIds: _savedProductIds,
         savedBlueprints: _savedBlueprints,
         onRemoveSaved: _toggleSavedProduct,
+        onOpenLogin: _openLogin,
         onOpenRegistration: _openRegistration,
+        onLogout: _logout,
         isDarkMode: widget.isDarkMode,
         onToggleTheme: widget.onToggleTheme,
         onOpenMenu: _openDrawer,
@@ -158,10 +190,12 @@ class _AppShellState extends State<AppShell> {
         savedCount: _savedProductIds.length,
         blueprintsCount: _savedBlueprints.length,
         isDarkMode: widget.isDarkMode,
-        registeredUserName: _registeredUser?.fullName,
+        registeredUserName: session?.profile.fullName,
         onSelectSection: _selectTab,
         onSelectCategory: _openDiscoverWithCategory,
+        onOpenLogin: _openLogin,
         onOpenRegistration: _openRegistration,
+        onLogout: _logout,
         onToggleTheme: widget.onToggleTheme,
       ),
       body: IndexedStack(

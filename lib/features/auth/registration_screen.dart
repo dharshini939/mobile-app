@@ -16,7 +16,7 @@ class RegistrationScreen extends StatefulWidget {
   });
 
   final UserProfile? initialProfile;
-  final ValueChanged<UserProfile> onRegistered;
+  final void Function(UserProfile profile, String password) onRegistered;
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -86,7 +86,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       registeredAt: DateTime.now(),
     );
 
-    widget.onRegistered(profile);
+    widget.onRegistered(profile, _passwordController.text);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Welcome to Weavora, ${profile.fullName}!'),

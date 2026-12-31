@@ -17,7 +17,9 @@ class WeavoraNavigationDrawer extends StatelessWidget {
     this.registeredUserName,
     required this.onSelectSection,
     required this.onSelectCategory,
+    required this.onOpenLogin,
     required this.onOpenRegistration,
+    required this.onLogout,
     required this.onToggleTheme,
   });
 
@@ -28,7 +30,9 @@ class WeavoraNavigationDrawer extends StatelessWidget {
   final String? registeredUserName;
   final ValueChanged<int> onSelectSection;
   final ValueChanged<String> onSelectCategory;
+  final VoidCallback onOpenLogin;
   final VoidCallback onOpenRegistration;
+  final VoidCallback onLogout;
   final VoidCallback onToggleTheme;
 
   @override
@@ -169,20 +173,43 @@ class WeavoraNavigationDrawer extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
-        ListTile(
-          leading: const Icon(Icons.person_add_alt_1_outlined),
-          title: Text(
-            registeredUserName == null
-                ? 'Register Account'
-                : 'Account: $registeredUserName',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        if (registeredUserName == null) ...[
+          ListTile(
+            leading: const Icon(Icons.login_rounded),
+            title: const Text(
+              'Sign In',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+            ),
+            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+            onTap: () {
+              Navigator.of(context).pop();
+              onOpenLogin();
+            },
           ),
-          trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-          onTap: () {
-            Navigator.of(context).pop();
-            onOpenRegistration();
-          },
-        ),
+          ListTile(
+            leading: const Icon(Icons.person_add_alt_1_outlined),
+            title: const Text(
+              'Register Account',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+            ),
+            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+            onTap: () {
+              Navigator.of(context).pop();
+              onOpenRegistration();
+            },
+          ),
+        ] else
+          ListTile(
+            leading: const Icon(Icons.logout_rounded),
+            title: Text(
+              'Sign Out ($registeredUserName)',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+            ),
+            onTap: () {
+              Navigator.of(context).pop();
+              onLogout();
+            },
+          ),
         SwitchListTile(
           secondary: Icon(
             isDarkMode ? Icons.dark_mode_outlined : Icons.light_mode_outlined,

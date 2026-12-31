@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/services/auth_service.dart';
+import '../features/auth/login_screen.dart';
 import '../features/auth/registration_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/splash/splash_screen.dart';
@@ -14,6 +16,7 @@ abstract final class AppRoutes {
   static const String studio = '/studio';
   static const String profile = '/profile';
   static const String register = '/register';
+  static const String login = '/login';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -26,9 +29,22 @@ abstract final class AppRoutes {
         settings: settings,
       );
     }
+    if (settings.name == login) {
+      final authService = AuthService();
+      return MaterialPageRoute<void>(
+        builder: (context) => LoginScreen(
+          authService: authService,
+          onAuthenticated: (_) {},
+          onNavigateToRegister: () {
+            Navigator.of(context).pushNamed(register);
+          },
+        ),
+        settings: settings,
+      );
+    }
     if (settings.name == register) {
       return MaterialPageRoute<void>(
-        builder: (_) => RegistrationScreen(onRegistered: (_) {}),
+        builder: (_) => RegistrationScreen(onRegistered: (_, __) {}),
         settings: settings,
       );
     }
