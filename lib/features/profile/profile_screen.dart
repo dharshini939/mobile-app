@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/textile_product.dart';
+import '../../data/models/user_profile.dart';
 import '../../data/models/weave_pattern.dart';
 import '../../data/repositories/mock_weavora_repository.dart';
 import '../../shared/widgets/section_header.dart';
@@ -14,18 +15,22 @@ import '../../shared/widgets/weave_pattern_painter.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
+    this.registeredUser,
     required this.savedProductIds,
     required this.savedBlueprints,
     required this.onRemoveSaved,
+    required this.onOpenRegistration,
     required this.isDarkMode,
     required this.onToggleTheme,
     required this.onOpenMenu,
     required this.onOpenQuickMenu,
   });
 
+  final UserProfile? registeredUser;
   final Set<String> savedProductIds;
   final List<WeavePattern> savedBlueprints;
   final ValueChanged<String> onRemoveSaved;
+  final VoidCallback onOpenRegistration;
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
   final VoidCallback onOpenMenu;
@@ -94,7 +99,7 @@ class ProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Weavora Collector',
+                        registeredUser?.fullName ?? 'Weavora Collector',
                         style: textTheme.titleLarge?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -102,15 +107,54 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Supporting regional handloom craft',
+                        registeredUser != null
+                            ? '${registeredUser!.role} • ${registeredUser!.email}'
+                            : 'Supporting regional handloom craft',
                         style: textTheme.bodySmall?.copyWith(
                           color: AppColors.rawLinen.withAlpha(220),
                         ),
                       ),
+                      if (registeredUser != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Craft focus: ${registeredUser!.preferredCraft}',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: AppColors.saffronGold,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colorScheme.primaryContainer,
+                child: Icon(
+                  registeredUser == null
+                      ? Icons.person_add_alt_1_outlined
+                      : Icons.manage_accounts_outlined,
+                  color: colorScheme.primary,
+                ),
+              ),
+              title: Text(
+                registeredUser == null
+                    ? 'Create Weavora Account'
+                    : 'Update Member Details',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(
+                registeredUser == null
+                    ? 'Register as a Collector, Artisan, or Designer'
+                    : 'Signed in as ${registeredUser!.fullName} (${registeredUser!.phone})',
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
+              onTap: onOpenRegistration,
             ),
           ),
           const SizedBox(height: AppSpacing.md),

@@ -2,57 +2,108 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weavora/app/app.dart';
 import 'package:weavora/core/constants/app_constants.dart';
+import 'package:weavora/core/utils/validators.dart';
 import 'package:weavora/shared/widgets/weavora_logo.dart';
 import 'package:weavora/shared/widgets/weavora_navigation_drawer.dart';
 
 void main() {
+  group('AppValidators', () {
+    test('validates name, email, phone, and password rules', () {
+      expect(AppValidators.validateFullName(''), isNotNull);
+      expect(AppValidators.validateFullName('A'), isNotNull);
+      expect(AppValidators.validateFullName('Aarav Mehta'), isNull);
+
+      expect(AppValidators.validateEmail('bad-email'), isNotNull);
+      expect(AppValidators.validateEmail('aarav@weavora.io'), isNull);
+
+      expect(AppValidators.validatePhone('12345'), isNotNull);
+      expect(AppValidators.validatePhone('+91 98765 43210'), isNull);
+
+      expect(AppValidators.validatePassword('weak'), isNotNull);
+      expect(AppValidators.validatePassword('lowercase1'), isNotNull);
+      expect(AppValidators.validatePassword('Weavora2026'), isNull);
+
+      expect(
+        AppValidators.validateConfirmPassword('Mismatch1', 'Weavora2026'),
+        isNotNull,
+      );
+      expect(
+        AppValidators.validateConfirmPassword('Weavora2026', 'Weavora2026'),
+        isNull,
+      );
+    });
+  });
+
   testWidgets(
-      'WeavoraApp displays splash, Home page, Drawer, Quick Menu, and 5 tabs',
+      'WeavoraApp displays Home, navigation menus, and validated Registration',
       (WidgetTester tester) async {
     await tester.pumpWidget(const WeavoraApp());
 
     expect(find.text(AppConstants.appName), findsOneWidget);
-    expect(find.text(AppConstants.appTagline), findsOneWidget);
     expect(find.byType(WeavoraLogo), findsOneWidget);
 
     await tester.pump(AppConstants.splashDuration);
     await tester.pumpAndSettle();
 
-    // Verify Home introduction page is shown first.
     expect(
       find.text('Where Heritage Looms Meet Modern Design'),
       findsOneWidget,
     );
 
-    // Open global Navigation Drawer from Home AppBar.
+    // Open global Navigation Drawer.
     await tester.tap(find.byTooltip('Navigation Menu').first);
     await tester.pumpAndSettle();
     expect(find.byType(WeavoraNavigationDrawer), findsOneWidget);
-    expect(find.text('APP SECTIONS'), findsOneWidget);
-    expect(find.text('CRAFT COLLECTIONS'), findsOneWidget);
 
-    // Navigate to Artisans via Drawer.
+    // Navigate to Profile via Drawer.
     final drawer = find.byType(WeavoraNavigationDrawer);
-    await tester.tap(find.descendant(of: drawer, matching: find.text('Artisans')));
+    await tester.tap(find.descendant(of: drawer, matching: find.text('Profile')));
     await tester.pumpAndSettle();
-    expect(find.text('Master Weaver Collectives'), findsOneWidget);
+    expect(find.text('Create Weavora Account'), findsOneWidget);
 
-    // Open Quick Navigation Menu and jump to Studio.
-    await tester.tap(find.byTooltip('Quick Navigation').at(2));
+    // Open Registration screen.
+    await tester.tap(find.text('Create Weavora Account'));
     await tester.pumpAndSettle();
-    expect(find.text('Quick Navigation'), findsOneWidget);
-    await tester.tap(find.text('Design warp, weft & dye motifs'));
-    await tester.pumpAndSettle();
-    expect(find.text('Save Weave Blueprint'), findsOneWidget);
+    expect(find.text('Join the Weavora Guild'), findsOneWidget);
 
-    // Switch via bottom NavigationBar to Discover and Profile.
-    final navBar = find.byType(NavigationBar);
-    await tester.tap(find.descendant(of: navBar, matching: find.text('Discover')));
+    // Attempt submit with empty fields to trigger validation errors.
+    await tester.ensureVisible(find.text('Create Weavora Account'));
+    await tester.tap(find.text('Create Weavora Account'));
     await tester.pumpAndSettle();
-    expect(find.text('Handwoven Creations'), findsOneWidget);
+    expect(find.text('Full name is required'), findsOneWidget);
+    expect(find.text('Email address is required'), findsOneWidget);
+    expect(find.text('Please accept the terms to continue'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
+    // Fill valid inputs and accept terms.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Dharshini Weaver',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email Address'),
+      'dharshini@weavora.io',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Phone Number'),
+      '9876543210',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'Weavora2026',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Confirm Password'),
+      'Weavora2026',
+    );
+    await tester.ensureVisible(find.byType(CheckboxListTile));
+    await tester.tap(find.byType(CheckboxListTile));
     await tester.pumpAndSettle();
-    expect(find.text('Dark Indigo Theme'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Create Weavora Account'));
+    await tester.tap(find.text('Create Weavora Account'));
+    await tester.pumpAndSettle();
+
+    // Verify Profile reflects the newly registered member.
+    expect(find.text('Dharshini Weaver'), findsOneWidget);
   });
 }

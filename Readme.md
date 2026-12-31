@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 6 — User Registration & Validation
+
+- **Account Model & Validators ([user_profile.dart](lib/data/models/user_profile.dart), [validators.dart](lib/core/utils/validators.dart)):** Validates full name, email format, 10–13 digit phone numbers, strong passwords (8+ chars, uppercase, lowercase, digit) with live strength meter, and password confirmation.
+- **Registration Screen ([registration_screen.dart](lib/features/auth/registration_screen.dart)):** Role selector (`Collector`, `Artisan`, `Designer`), craft preference dropdown, visibility toggles, terms checkbox validation, and live profile sync across `ProfileScreen` and `WeavoraNavigationDrawer` (`/register`).
+
 ## Phase 5 — Easy Navigation Menus
 
 - **Section Registry ([app_sections.dart](lib/app/app_sections.dart)):** Centralized `WeavoraSection` definitions syncing icons, labels, subtitles, and named routes (`/home`, `/discover`, `/artisans`, `/studio`, `/profile`).
@@ -45,27 +50,31 @@ lib/
 │   │   ├── app_colors.dart       # Handloom-inspired color palette
 │   │   └── app_theme.dart        # Light & Dark Material 3 themes
 │   └── utils/
-│       └── formatters.dart       # Currency and craft metric formatters
+│       ├── formatters.dart       # Currency and craft metric formatters
+│       └── validators.dart       # Form field validation & password strength
 ├── data/
 │   ├── models/
 │   │   ├── artisan.dart          # Artisan profile model
 │   │   ├── textile_product.dart  # Handloom product model
+│   │   ├── user_profile.dart     # Registered member account model
 │   │   └── weave_pattern.dart    # Weave studio pattern model
 │   └── repositories/
 │       └── mock_weavora_repository.dart
 ├── features/
-│   ├── splash/
-│   │   └── splash_screen.dart
+│   ├── artisans/
+│   │   └── artisans_screen.dart
+│   ├── auth/
+│   │   └── registration_screen.dart
 │   ├── home/
 │   │   └── home_screen.dart      # Editorial Home landing page
 │   ├── shell/
 │   │   └── app_shell.dart        # 5-tab navigation shell
 │   ├── discover/
 │   │   └── discover_screen.dart
-│   ├── artisans/
-│   │   └── artisans_screen.dart
 │   ├── studio/
 │   │   └── weave_studio_screen.dart
+│   ├── splash/
+│   │   └── splash_screen.dart
 │   └── profile/
 │       └── profile_screen.dart
 └── shared/

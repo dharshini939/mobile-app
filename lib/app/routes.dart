@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../features/auth/registration_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/splash/splash_screen.dart';
 import 'app_sections.dart';
@@ -12,6 +13,7 @@ abstract final class AppRoutes {
   static const String artisans = '/artisans';
   static const String studio = '/studio';
   static const String profile = '/profile';
+  static const String register = '/register';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -21,6 +23,12 @@ abstract final class AppRoutes {
     if (settings.name == splash) {
       return MaterialPageRoute<void>(
         builder: (_) => const SplashScreen(),
+        settings: settings,
+      );
+    }
+    if (settings.name == register) {
+      return MaterialPageRoute<void>(
+        builder: (_) => RegistrationScreen(onRegistered: (_) {}),
         settings: settings,
       );
     }

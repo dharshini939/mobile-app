@@ -10,6 +10,7 @@ Future<void> showQuickNavigationMenu({
   required int currentIndex,
   required ValueChanged<int> onSelectSection,
   required ValueChanged<String> onSelectCategory,
+  VoidCallback? onOpenRegistration,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -83,6 +84,28 @@ Future<void> showQuickNavigationMenu({
                 );
               }),
               const SizedBox(height: AppSpacing.sm),
+              if (onOpenRegistration != null) ...[
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                  ),
+                  leading: Icon(
+                    Icons.person_add_alt_1_outlined,
+                    color: colorScheme.primary,
+                  ),
+                  title: const Text(
+                    'Register / Create Account',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('Join Weavora as Collector, Artisan, or Designer'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onOpenRegistration();
+                  },
+                ),
+                const SizedBox(height: AppSpacing.xs),
+              ],
               Text(
                 'Jump to Craft Category',
                 style: textTheme.labelLarge?.copyWith(

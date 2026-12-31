@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_sections.dart';
 import '../../core/constants/app_constants.dart';
+import '../../data/models/user_profile.dart';
 import '../../data/models/weave_pattern.dart';
 import '../../shared/widgets/quick_navigation_menu.dart';
 import '../../shared/widgets/weavora_navigation_drawer.dart';
 import '../artisans/artisans_screen.dart';
+import '../auth/registration_screen.dart';
 import '../discover/discover_screen.dart';
 import '../home/home_screen.dart';
 import '../profile/profile_screen.dart';
 import '../studio/weave_studio_screen.dart';
 
 /// Primary 5-tab navigation shell with a global Drawer, Quick Navigation Menu,
-/// and persistent bottom NavigationBar covering all Weavora sections.
+/// and registration flow covering all Weavora sections.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
@@ -36,6 +38,7 @@ class _AppShellState extends State<AppShell> {
   String _selectedCategory = AppConstants.craftCategories.first;
   final Set<String> _savedProductIds = <String>{'prd-01'};
   final List<WeavePattern> _savedBlueprints = <WeavePattern>[];
+  UserProfile? _registeredUser;
 
   @override
   void initState() {
@@ -71,6 +74,19 @@ class _AppShellState extends State<AppShell> {
     });
   }
 
+  void _openRegistration() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RegistrationScreen(
+          initialProfile: _registeredUser,
+          onRegistered: (profile) {
+            setState(() => _registeredUser = profile);
+          },
+        ),
+      ),
+    );
+  }
+
   void _openDrawer() {
     _scaffoldKey.currentState?.openDrawer();
   }
@@ -81,6 +97,7 @@ class _AppShellState extends State<AppShell> {
       currentIndex: _currentIndex,
       onSelectSection: _selectTab,
       onSelectCategory: _openDiscoverWithCategory,
+      onOpenRegistration: _openRegistration,
     );
   }
 
@@ -122,9 +139,11 @@ class _AppShellState extends State<AppShell> {
         onOpenQuickMenu: _openQuickMenu,
       ),
       ProfileScreen(
+        registeredUser: _registeredUser,
         savedProductIds: _savedProductIds,
         savedBlueprints: _savedBlueprints,
         onRemoveSaved: _toggleSavedProduct,
+        onOpenRegistration: _openRegistration,
         isDarkMode: widget.isDarkMode,
         onToggleTheme: widget.onToggleTheme,
         onOpenMenu: _openDrawer,
@@ -139,8 +158,10 @@ class _AppShellState extends State<AppShell> {
         savedCount: _savedProductIds.length,
         blueprintsCount: _savedBlueprints.length,
         isDarkMode: widget.isDarkMode,
+        registeredUserName: _registeredUser?.fullName,
         onSelectSection: _selectTab,
         onSelectCategory: _openDiscoverWithCategory,
+        onOpenRegistration: _openRegistration,
         onToggleTheme: widget.onToggleTheme,
       ),
       body: IndexedStack(

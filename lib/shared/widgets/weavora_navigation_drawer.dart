@@ -14,8 +14,10 @@ class WeavoraNavigationDrawer extends StatelessWidget {
     required this.savedCount,
     required this.blueprintsCount,
     required this.isDarkMode,
+    this.registeredUserName,
     required this.onSelectSection,
     required this.onSelectCategory,
+    required this.onOpenRegistration,
     required this.onToggleTheme,
   });
 
@@ -23,8 +25,10 @@ class WeavoraNavigationDrawer extends StatelessWidget {
   final int savedCount;
   final int blueprintsCount;
   final bool isDarkMode;
+  final String? registeredUserName;
   final ValueChanged<int> onSelectSection;
   final ValueChanged<String> onSelectCategory;
+  final VoidCallback onOpenRegistration;
   final VoidCallback onToggleTheme;
 
   @override
@@ -165,6 +169,20 @@ class WeavoraNavigationDrawer extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
+        ListTile(
+          leading: const Icon(Icons.person_add_alt_1_outlined),
+          title: Text(
+            registeredUserName == null
+                ? 'Register Account'
+                : 'Account: $registeredUserName',
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          ),
+          trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+          onTap: () {
+            Navigator.of(context).pop();
+            onOpenRegistration();
+          },
+        ),
         SwitchListTile(
           secondary: Icon(
             isDarkMode ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
