@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weavora/app/app.dart';
 import 'package:weavora/core/constants/app_constants.dart';
+import 'package:weavora/shared/widgets/weavora_logo.dart';
 
 void main() {
   testWidgets('WeavoraApp displays splash, Home page, and 5-tab navigation',
@@ -10,6 +11,7 @@ void main() {
 
     expect(find.text(AppConstants.appName), findsOneWidget);
     expect(find.text(AppConstants.appTagline), findsOneWidget);
+    expect(find.byType(WeavoraLogo), findsOneWidget);
 
     await tester.pump(AppConstants.splashDuration);
     await tester.pumpAndSettle();

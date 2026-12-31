@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import 'weavora_logo.dart';
 
-/// Shared brand pill displaying the Weavora loom emblem and wordmark.
+/// Shared brand pill displaying the Weavora icon mark and wordmark.
 class BrandBadge extends StatelessWidget {
   const BrandBadge({super.key, this.compact = false});
 
@@ -13,8 +14,8 @@ class BrandBadge extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 10 : 14,
-        vertical: compact ? 5 : 7,
+        horizontal: compact ? 10 : 12,
+        vertical: compact ? 4 : 6,
       ),
       decoration: BoxDecoration(
         color: colorScheme.primaryContainer,
@@ -26,17 +27,11 @@ class BrandBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: colorScheme.primary,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.grid_4x4_rounded,
-              size: compact ? 12 : 14,
-              color: colorScheme.onPrimary,
-            ),
+          WeavoraLogo(
+            size: compact ? 18 : 22,
+            borderRadius: 999,
+            useAppIcon: true,
+            showBorder: false,
           ),
           const SizedBox(width: AppSpacing.xs + 2),
           Text(

@@ -6,6 +6,7 @@ import '../../app/routes.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/weave_pattern_painter.dart';
+import '../../shared/widgets/weavora_logo.dart';
 
 /// Animated launch screen with woven backdrop transitioning into [AppShell].
 class SplashScreen extends StatefulWidget {
@@ -85,25 +86,9 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        width: 84,
-                        height: 84,
-                        decoration: BoxDecoration(
-                          color: AppColors.terracotta,
-                          borderRadius: BorderRadius.circular(AppRadii.lg),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.saffronGold.withAlpha(65),
-                              blurRadius: 24,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.grid_4x4_rounded,
-                          size: 44,
-                          color: AppColors.warmIvory,
-                        ),
+                      const WeavoraLogo(
+                        size: 108,
+                        borderRadius: AppRadii.lg,
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       Text(

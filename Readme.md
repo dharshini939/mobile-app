@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 4 — App Logo & Icon
+
+- **Unique App Icon (`assets/icons/app_icon.png`):** Interwoven geometric "W" ribbon mark in terracotta, saffron gold, and warm ivory on midnight indigo (`1024×1024`), also generated across all Android `mipmap-*` launcher densities (`mdpi` through `xxxhdpi`).
+- **Brand Emblem (`assets/images/splash_logo.png`):** Saffron-gold diamond loom-shuttle frame enclosing the interwoven "W" monogram, integrated via [weavora_logo.dart](lib/shared/widgets/weavora_logo.dart) in `SplashScreen` and `BrandBadge`.
+
 ## Phase 3 — Home Page & Editorial Landing
 
 - **Weavora Home Page (`HomeScreen`):** Primary landing screen introducing Weavora with a woven hero banner, mission statement, and quick-action CTAs (`Explore Handloom` and `Weave Studio`).
@@ -58,7 +63,11 @@ lib/
 │       └── profile_screen.dart
 └── shared/
     └── widgets/
-        └── brand_badge.dart
+        ├── brand_badge.dart
+        ├── craft_stat_pill.dart
+        ├── section_header.dart
+        ├── weave_pattern_painter.dart
+        └── weavora_logo.dart
 ```
 
 ## Getting Started
