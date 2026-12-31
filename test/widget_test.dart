@@ -1,22 +1,21 @@
-import 'package:dogparksnear/main.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:weavora/app/app.dart';
+import 'package:weavora/core/constants/app_constants.dart';
 
 void main() {
-  testWidgets('DogParksNear shows splash then 5-tab navigation shell',
+  testWidgets('WeavoraApp displays splash then 4-tab navigation shell',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const DogParksNearApp());
+    await tester.pumpWidget(const WeavoraApp());
 
-    expect(find.text('DogParksNear'), findsOneWidget);
-    expect(find.text('Find happy green spaces for your pup'), findsOneWidget);
+    expect(find.text(AppConstants.appName), findsOneWidget);
+    expect(find.text(AppConstants.appTagline), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(AppConstants.splashDuration);
     await tester.pumpAndSettle();
 
-    expect(find.text('Green Valley Dog Park'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Explore Map'), findsOneWidget);
-    expect(find.text('Favorites'), findsOneWidget);
-    expect(find.text('Reports'), findsOneWidget);
+    expect(find.text('Discover'), findsOneWidget);
+    expect(find.text('Artisans'), findsOneWidget);
+    expect(find.text('Weave Studio'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
   });
 }

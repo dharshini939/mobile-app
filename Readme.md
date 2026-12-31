@@ -1,1 +1,55 @@
-Source code
+# Weavora
+
+**Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
+
+## Phase 1 — Project Setup & Organization
+
+This phase establishes the clean, modular Flutter project structure, theme foundation, domain models, routing, and build configuration:
+
+```text
+lib/
+├── main.dart                     # Application entry point
+├── app/
+│   ├── app.dart                  # Root MaterialApp configuration
+│   └── routes.dart               # Named routes & navigation setup
+├── core/
+│   ├── constants/
+│   │   └── app_constants.dart    # Brand, layout, and domain constants
+│   ├── theme/
+│   │   ├── app_colors.dart       # Handloom-inspired color palette
+│   │   └── app_theme.dart        # Light & Dark Material 3 themes
+│   └── utils/
+│       └── formatters.dart       # Currency and craft metric formatters
+├── data/
+│   ├── models/
+│   │   ├── artisan.dart          # Artisan profile model
+│   │   ├── textile_product.dart  # Handloom product model
+│   │   └── weave_pattern.dart    # Weave studio pattern model
+│   └── repositories/
+│       └── mock_weavora_repository.dart
+├── features/
+│   ├── splash/
+│   │   └── splash_screen.dart
+│   ├── shell/
+│   │   └── app_shell.dart        # 4-tab navigation shell
+│   ├── discover/
+│   │   └── discover_screen.dart
+│   ├── artisans/
+│   │   └── artisans_screen.dart
+│   ├── studio/
+│   │   └── weave_studio_screen.dart
+│   └── profile/
+│       └── profile_screen.dart
+└── shared/
+    └── widgets/
+        └── brand_badge.dart
+```
+
+## Getting Started
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
