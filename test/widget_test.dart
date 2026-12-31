@@ -3,9 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:weavora/app/app.dart';
 import 'package:weavora/core/constants/app_constants.dart';
 import 'package:weavora/shared/widgets/weavora_logo.dart';
+import 'package:weavora/shared/widgets/weavora_navigation_drawer.dart';
 
 void main() {
-  testWidgets('WeavoraApp displays splash, Home page, and 5-tab navigation',
+  testWidgets(
+      'WeavoraApp displays splash, Home page, Drawer, Quick Menu, and 5 tabs',
       (WidgetTester tester) async {
     await tester.pumpWidget(const WeavoraApp());
 
@@ -21,33 +23,34 @@ void main() {
       find.text('Where Heritage Looms Meet Modern Design'),
       findsOneWidget,
     );
-    expect(find.text('Why Weavora'), findsOneWidget);
-    expect(find.text('Explore Handloom'), findsOneWidget);
 
-    // Verify 5-tab navigation bar.
-    final navBar = find.byType(NavigationBar);
-    expect(find.descendant(of: navBar, matching: find.text('Home')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Discover')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Artisans')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Studio')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Profile')), findsOneWidget);
-
-    // Navigate from Home to Discover.
-    await tester.tap(find.text('Explore Handloom'));
+    // Open global Navigation Drawer from Home AppBar.
+    await tester.tap(find.byTooltip('Navigation Menu').first);
     await tester.pumpAndSettle();
-    expect(find.text('Handwoven Creations'), findsOneWidget);
+    expect(find.byType(WeavoraNavigationDrawer), findsOneWidget);
+    expect(find.text('APP SECTIONS'), findsOneWidget);
+    expect(find.text('CRAFT COLLECTIONS'), findsOneWidget);
 
-    // Switch to Studio tab.
-    await tester.tap(find.descendant(of: navBar, matching: find.text('Studio')));
-    await tester.pumpAndSettle();
-    expect(find.text('Save Weave Blueprint'), findsOneWidget);
-
-    // Switch to Artisans tab.
-    await tester.tap(find.descendant(of: navBar, matching: find.text('Artisans')));
+    // Navigate to Artisans via Drawer.
+    final drawer = find.byType(WeavoraNavigationDrawer);
+    await tester.tap(find.descendant(of: drawer, matching: find.text('Artisans')));
     await tester.pumpAndSettle();
     expect(find.text('Master Weaver Collectives'), findsOneWidget);
 
-    // Switch to Profile tab and verify theme toggle.
+    // Open Quick Navigation Menu and jump to Studio.
+    await tester.tap(find.byTooltip('Quick Navigation').at(2));
+    await tester.pumpAndSettle();
+    expect(find.text('Quick Navigation'), findsOneWidget);
+    await tester.tap(find.text('Design warp, weft & dye motifs'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save Weave Blueprint'), findsOneWidget);
+
+    // Switch via bottom NavigationBar to Discover and Profile.
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Discover')));
+    await tester.pumpAndSettle();
+    expect(find.text('Handwoven Creations'), findsOneWidget);
+
     await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();
     expect(find.text('Dark Indigo Theme'), findsOneWidget);

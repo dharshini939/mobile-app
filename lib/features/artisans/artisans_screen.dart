@@ -10,7 +10,14 @@ import '../../shared/widgets/weave_pattern_painter.dart';
 
 /// Directory of verified handloom clusters and master artisan guilds.
 class ArtisansScreen extends StatefulWidget {
-  const ArtisansScreen({super.key});
+  const ArtisansScreen({
+    super.key,
+    required this.onOpenMenu,
+    required this.onOpenQuickMenu,
+  });
+
+  final VoidCallback onOpenMenu;
+  final VoidCallback onOpenQuickMenu;
 
   @override
   State<ArtisansScreen> createState() => _ArtisansScreenState();
@@ -138,7 +145,22 @@ class _ArtisansScreenState extends State<ArtisansScreen> {
         : allArtisans.where((a) => a.location == _selectedRegion).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Artisans & Clusters')),
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Navigation Menu',
+          onPressed: widget.onOpenMenu,
+          icon: const Icon(Icons.menu_rounded),
+        ),
+        title: const Text('Artisans & Clusters'),
+        actions: [
+          IconButton(
+            tooltip: 'Quick Navigation',
+            onPressed: widget.onOpenQuickMenu,
+            icon: const Icon(Icons.apps_rounded),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [

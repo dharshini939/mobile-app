@@ -14,10 +14,14 @@ class WeaveStudioScreen extends StatefulWidget {
     super.key,
     required this.savedBlueprintsCount,
     required this.onSaveBlueprint,
+    required this.onOpenMenu,
+    required this.onOpenQuickMenu,
   });
 
   final int savedBlueprintsCount;
   final ValueChanged<WeavePattern> onSaveBlueprint;
+  final VoidCallback onOpenMenu;
+  final VoidCallback onOpenQuickMenu;
 
   @override
   State<WeaveStudioScreen> createState() => _WeaveStudioScreenState();
@@ -60,17 +64,25 @@ class _WeaveStudioScreenState extends State<WeaveStudioScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Navigation Menu',
+          onPressed: widget.onOpenMenu,
+          icon: const Icon(Icons.menu_rounded),
+        ),
         title: const Text('Weave Studio'),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
-            child: CraftStatPill(
-              icon: Icons.layers_outlined,
-              label: '${widget.savedBlueprintsCount} Saved',
-              backgroundColor: colorScheme.primaryContainer,
-              foregroundColor: colorScheme.onPrimaryContainer,
-            ),
+          CraftStatPill(
+            icon: Icons.layers_outlined,
+            label: '${widget.savedBlueprintsCount} Saved',
+            backgroundColor: colorScheme.primaryContainer,
+            foregroundColor: colorScheme.onPrimaryContainer,
           ),
+          IconButton(
+            tooltip: 'Quick Navigation',
+            onPressed: widget.onOpenQuickMenu,
+            icon: const Icon(Icons.apps_rounded),
+          ),
+          const SizedBox(width: AppSpacing.xs),
         ],
       ),
       body: ListView(

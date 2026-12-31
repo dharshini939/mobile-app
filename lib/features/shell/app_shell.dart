@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
 
+import '../../app/app_sections.dart';
 import '../../core/constants/app_constants.dart';
 import '../../data/models/weave_pattern.dart';
+import '../../shared/widgets/quick_navigation_menu.dart';
+import '../../shared/widgets/weavora_navigation_drawer.dart';
 import '../artisans/artisans_screen.dart';
 import '../discover/discover_screen.dart';
 import '../home/home_screen.dart';
 import '../profile/profile_screen.dart';
 import '../studio/weave_studio_screen.dart';
 
-/// Primary 5-tab navigation shell starting on the Weavora Home introduction
-/// page and coordinating saved creations, category routing, studio drafts,
-/// and theme state.
+/// Primary 5-tab navigation shell with a global Drawer, Quick Navigation Menu,
+/// and persistent bottom NavigationBar covering all Weavora sections.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
+    this.initialTabIndex = 0,
     required this.isDarkMode,
     required this.onToggleTheme,
   });
 
+  final int initialTabIndex;
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
 
@@ -26,10 +30,25 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  int _currentIndex = 0;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  late int _currentIndex;
   String _selectedCategory = AppConstants.craftCategories.first;
   final Set<String> _savedProductIds = <String>{'prd-01'};
   final List<WeavePattern> _savedBlueprints = <WeavePattern>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialTabIndex.clamp(
+      0,
+      WeavoraSection.values.length - 1,
+    );
+  }
+
+  void _selectTab(int index) {
+    setState(() => _currentIndex = index);
+  }
 
   void _toggleSavedProduct(String productId) {
     setState(() {
@@ -48,8 +67,21 @@ class _AppShellState extends State<AppShell> {
   void _openDiscoverWithCategory(String category) {
     setState(() {
       _selectedCategory = category;
-      _currentIndex = 1;
+      _currentIndex = WeavoraSection.discover.tabIndex;
     });
+  }
+
+  void _openDrawer() {
+    _scaffoldKey.currentState?.openDrawer();
+  }
+
+  void _openQuickMenu() {
+    showQuickNavigationMenu(
+      context: context,
+      currentIndex: _currentIndex,
+      onSelectSection: _selectTab,
+      onSelectCategory: _openDiscoverWithCategory,
+    );
   }
 
   @override
@@ -60,10 +92,12 @@ class _AppShellState extends State<AppShell> {
         onToggleSaved: _toggleSavedProduct,
         isDarkMode: widget.isDarkMode,
         onToggleTheme: widget.onToggleTheme,
-        onExploreDiscover: () => setState(() => _currentIndex = 1),
+        onOpenMenu: _openDrawer,
+        onOpenQuickMenu: _openQuickMenu,
+        onExploreDiscover: () => _selectTab(WeavoraSection.discover.tabIndex),
         onSelectCategoryAndExplore: _openDiscoverWithCategory,
-        onOpenArtisans: () => setState(() => _currentIndex = 2),
-        onOpenStudio: () => setState(() => _currentIndex = 3),
+        onOpenArtisans: () => _selectTab(WeavoraSection.artisans.tabIndex),
+        onOpenStudio: () => _selectTab(WeavoraSection.studio.tabIndex),
       ),
       DiscoverScreen(
         selectedCategory: _selectedCategory,
@@ -73,12 +107,19 @@ class _AppShellState extends State<AppShell> {
         onToggleSaved: _toggleSavedProduct,
         isDarkMode: widget.isDarkMode,
         onToggleTheme: widget.onToggleTheme,
-        onOpenStudio: () => setState(() => _currentIndex = 3),
+        onOpenMenu: _openDrawer,
+        onOpenQuickMenu: _openQuickMenu,
+        onOpenStudio: () => _selectTab(WeavoraSection.studio.tabIndex),
       ),
-      const ArtisansScreen(),
+      ArtisansScreen(
+        onOpenMenu: _openDrawer,
+        onOpenQuickMenu: _openQuickMenu,
+      ),
       WeaveStudioScreen(
         savedBlueprintsCount: _savedBlueprints.length,
         onSaveBlueprint: _saveBlueprint,
+        onOpenMenu: _openDrawer,
+        onOpenQuickMenu: _openQuickMenu,
       ),
       ProfileScreen(
         savedProductIds: _savedProductIds,
@@ -86,54 +127,50 @@ class _AppShellState extends State<AppShell> {
         onRemoveSaved: _toggleSavedProduct,
         isDarkMode: widget.isDarkMode,
         onToggleTheme: widget.onToggleTheme,
+        onOpenMenu: _openDrawer,
+        onOpenQuickMenu: _openQuickMenu,
       ),
     ];
 
     return Scaffold(
+      key: _scaffoldKey,
+      drawer: WeavoraNavigationDrawer(
+        currentIndex: _currentIndex,
+        savedCount: _savedProductIds.length,
+        blueprintsCount: _savedBlueprints.length,
+        isDarkMode: widget.isDarkMode,
+        onSelectSection: _selectTab,
+        onSelectCategory: _openDiscoverWithCategory,
+        onToggleTheme: widget.onToggleTheme,
+      ),
       body: IndexedStack(
         index: _currentIndex,
         children: pages,
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() => _currentIndex = index);
-        },
-        destinations: <NavigationDestination>[
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: 'Discover',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups),
-            label: 'Artisans',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.grid_on_outlined),
-            selectedIcon: Icon(Icons.grid_on),
-            label: 'Studio',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: _savedProductIds.isNotEmpty,
-              label: Text('${_savedProductIds.length}'),
-              child: const Icon(Icons.person_outline),
-            ),
-            selectedIcon: Badge(
-              isLabelVisible: _savedProductIds.isNotEmpty,
-              label: Text('${_savedProductIds.length}'),
-              child: const Icon(Icons.person),
-            ),
-            label: 'Profile',
-          ),
-        ],
+        onDestinationSelected: _selectTab,
+        destinations: WeavoraSection.values.map((section) {
+          final isProfile = section == WeavoraSection.profile;
+          final badgeCount = _savedProductIds.length;
+          return NavigationDestination(
+            icon: isProfile
+                ? Badge(
+                    isLabelVisible: badgeCount > 0,
+                    label: Text('$badgeCount'),
+                    child: Icon(section.icon),
+                  )
+                : Icon(section.icon),
+            selectedIcon: isProfile
+                ? Badge(
+                    isLabelVisible: badgeCount > 0,
+                    label: Text('$badgeCount'),
+                    child: Icon(section.selectedIcon),
+                  )
+                : Icon(section.selectedIcon),
+            label: section.label,
+          );
+        }).toList(),
       ),
     );
   }

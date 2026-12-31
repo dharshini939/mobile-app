@@ -2,6 +2,12 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 5 — Easy Navigation Menus
+
+- **Section Registry ([app_sections.dart](lib/app/app_sections.dart)):** Centralized `WeavoraSection` definitions syncing icons, labels, subtitles, and named routes (`/home`, `/discover`, `/artisans`, `/studio`, `/profile`).
+- **Global Navigation Drawer ([weavora_navigation_drawer.dart](lib/shared/widgets/weavora_navigation_drawer.dart)):** Accessible from every screen's menu button with all 5 sections, direct craft category chips, saved/draft counters, and theme toggle.
+- **Quick Navigation Menu ([quick_navigation_menu.dart](lib/shared/widgets/quick_navigation_menu.dart)):** 1-tap bottom-sheet switcher (`Icons.apps_rounded`) in every `AppBar` alongside the persistent 5-tab `NavigationBar`.
+
 ## Phase 4 — App Logo & Icon
 
 - **Unique App Icon (`assets/icons/app_icon.png`):** Interwoven geometric "W" ribbon mark in terracotta, saffron gold, and warm ivory on midnight indigo (`1024×1024`), also generated across all Android `mipmap-*` launcher densities (`mdpi` through `xxxhdpi`).
@@ -30,6 +36,7 @@ lib/
 ├── main.dart                     # Application entry point
 ├── app/
 │   ├── app.dart                  # Root MaterialApp configuration
+│   ├── app_sections.dart         # Metadata for all 5 app sections
 │   └── routes.dart               # Named routes & navigation setup
 ├── core/
 │   ├── constants/
@@ -65,9 +72,11 @@ lib/
     └── widgets/
         ├── brand_badge.dart
         ├── craft_stat_pill.dart
+        ├── quick_navigation_menu.dart
         ├── section_header.dart
         ├── weave_pattern_painter.dart
-        └── weavora_logo.dart
+        ├── weavora_logo.dart
+        └── weavora_navigation_drawer.dart
 ```
 
 ## Getting Started

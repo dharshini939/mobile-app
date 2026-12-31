@@ -2,32 +2,42 @@ import 'package:flutter/material.dart';
 
 import '../features/shell/app_shell.dart';
 import '../features/splash/splash_screen.dart';
+import 'app_sections.dart';
 
-/// Centralized named route definitions for Weavora.
+/// Centralized named route definitions for Weavora sections.
 abstract final class AppRoutes {
   static const String splash = '/';
   static const String home = '/home';
+  static const String discover = '/discover';
+  static const String artisans = '/artisans';
+  static const String studio = '/studio';
+  static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
     required bool isDarkMode,
     required VoidCallback onToggleTheme,
   }) {
-    switch (settings.name) {
-      case splash:
-        return MaterialPageRoute<void>(
-          builder: (_) => const SplashScreen(),
-          settings: settings,
-        );
-      case home:
-      default:
-        return MaterialPageRoute<void>(
-          builder: (_) => AppShell(
-            isDarkMode: isDarkMode,
-            onToggleTheme: onToggleTheme,
-          ),
-          settings: settings,
-        );
+    if (settings.name == splash) {
+      return MaterialPageRoute<void>(
+        builder: (_) => const SplashScreen(),
+        settings: settings,
+      );
     }
+
+    final initialTab = WeavoraSection.values
+        .where((s) => s.routeName == settings.name)
+        .map((s) => s.tabIndex)
+        .firstOrNull ??
+        0;
+
+    return MaterialPageRoute<void>(
+      builder: (_) => AppShell(
+        initialTabIndex: initialTab,
+        isDarkMode: isDarkMode,
+        onToggleTheme: onToggleTheme,
+      ),
+      settings: settings,
+    );
   }
 }

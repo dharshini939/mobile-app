@@ -19,6 +19,8 @@ class ProfileScreen extends StatelessWidget {
     required this.onRemoveSaved,
     required this.isDarkMode,
     required this.onToggleTheme,
+    required this.onOpenMenu,
+    required this.onOpenQuickMenu,
   });
 
   final Set<String> savedProductIds;
@@ -26,6 +28,8 @@ class ProfileScreen extends StatelessWidget {
   final ValueChanged<String> onRemoveSaved;
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
+  final VoidCallback onOpenMenu;
+  final VoidCallback onOpenQuickMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +48,22 @@ class ProfileScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Studio Profile')),
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Navigation Menu',
+          onPressed: onOpenMenu,
+          icon: const Icon(Icons.menu_rounded),
+        ),
+        title: const Text('Studio Profile'),
+        actions: [
+          IconButton(
+            tooltip: 'Quick Navigation',
+            onPressed: onOpenQuickMenu,
+            icon: const Icon(Icons.apps_rounded),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [

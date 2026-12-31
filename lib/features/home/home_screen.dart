@@ -21,6 +21,8 @@ class HomeScreen extends StatelessWidget {
     required this.onToggleSaved,
     required this.isDarkMode,
     required this.onToggleTheme,
+    required this.onOpenMenu,
+    required this.onOpenQuickMenu,
     required this.onExploreDiscover,
     required this.onSelectCategoryAndExplore,
     required this.onOpenArtisans,
@@ -31,6 +33,8 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<String> onToggleSaved;
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
+  final VoidCallback onOpenMenu;
+  final VoidCallback onOpenQuickMenu;
   final VoidCallback onExploreDiscover;
   final ValueChanged<String> onSelectCategoryAndExplore;
   final VoidCallback onOpenArtisans;
@@ -88,8 +92,18 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Navigation Menu',
+          onPressed: onOpenMenu,
+          icon: const Icon(Icons.menu_rounded),
+        ),
         title: const BrandBadge(),
         actions: [
+          IconButton(
+            tooltip: 'Quick Navigation',
+            onPressed: onOpenQuickMenu,
+            icon: const Icon(Icons.apps_rounded),
+          ),
           IconButton(
             tooltip: isDarkMode ? 'Light Theme' : 'Dark Theme',
             onPressed: onToggleTheme,
