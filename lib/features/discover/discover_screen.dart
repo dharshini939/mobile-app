@@ -16,6 +16,8 @@ import 'product_detail_screen.dart';
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({
     super.key,
+    required this.selectedCategory,
+    required this.onCategoryChanged,
     required this.savedProductIds,
     required this.onToggleSaved,
     required this.isDarkMode,
@@ -23,6 +25,8 @@ class DiscoverScreen extends StatefulWidget {
     required this.onOpenStudio,
   });
 
+  final String selectedCategory;
+  final ValueChanged<String> onCategoryChanged;
   final Set<String> savedProductIds;
   final ValueChanged<String> onToggleSaved;
   final bool isDarkMode;
@@ -38,7 +42,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   final TextEditingController _searchController = TextEditingController();
   final PageController _heroController = PageController(viewportFraction: 0.92);
 
-  String _selectedCategory = AppConstants.craftCategories.first;
   String _searchQuery = '';
   int _heroPage = 0;
 
@@ -52,8 +55,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   List<TextileProduct> get _filteredProducts {
     final products = _repository.getProducts();
     return products.where((product) {
-      final matchesCategory = _selectedCategory == 'All Crafts' ||
-          product.category == _selectedCategory;
+      final matchesCategory = widget.selectedCategory == 'All Crafts' ||
+          product.category == widget.selectedCategory;
       final q = _searchQuery.trim().toLowerCase();
       final matchesQuery = q.isEmpty ||
           product.title.toLowerCase().contains(q) ||
@@ -245,13 +248,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final category = AppConstants.craftCategories[index];
-                final isSelected = _selectedCategory == category;
+                final isSelected = widget.selectedCategory == category;
                 return ChoiceChip(
                   label: Text(category),
                   selected: isSelected,
-                  onSelected: (_) {
-                    setState(() => _selectedCategory = category);
-                  },
+                  onSelected: (_) => widget.onCategoryChanged(category),
                 );
               },
             ),
@@ -260,9 +261,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: SectionHeader(
-              title: _selectedCategory == 'All Crafts'
+              title: widget.selectedCategory == 'All Crafts'
                   ? 'Handwoven Creations'
-                  : _selectedCategory,
+                  : widget.selectedCategory,
               subtitle: '${filtered.length} artisan pieces available',
               actionLabel: 'Open Studio',
               onActionTap: widget.onOpenStudio,

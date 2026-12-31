@@ -2,6 +2,12 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 3 — Home Page & Editorial Landing
+
+- **Weavora Home Page (`HomeScreen`):** Primary landing screen introducing Weavora with a woven hero banner, mission statement, and quick-action CTAs (`Explore Handloom` and `Weave Studio`).
+- **Value Pillars & Craft Quick-Jump:** Three core pillars (`Direct Looms`, `Weave Studio`, `Provenance`) plus horizontal craft category tiles that jump directly to a filtered `Discover` view.
+- **Loom & Artisan Spotlights:** Featured weekly textile card, master weaver guild spotlight, and studio invitation banner inside a 5-tab shell (`Home`, `Discover`, `Artisans`, `Studio`, `Profile`).
+
 ## Phase 2 — Modern App Design & Interactive UI
 
 - **Animated Brand Splash & Material 3 Dual Themes:** Custom indigo woven backdrop splash screen and live Light (Raw Linen) / Dark (Night Indigo) theme switching.
@@ -38,8 +44,10 @@ lib/
 ├── features/
 │   ├── splash/
 │   │   └── splash_screen.dart
+│   ├── home/
+│   │   └── home_screen.dart      # Editorial Home landing page
 │   ├── shell/
-│   │   └── app_shell.dart        # 4-tab navigation shell
+│   │   └── app_shell.dart        # 5-tab navigation shell
 │   ├── discover/
 │   │   └── discover_screen.dart
 │   ├── artisans/

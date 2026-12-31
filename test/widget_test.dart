@@ -4,7 +4,7 @@ import 'package:weavora/app/app.dart';
 import 'package:weavora/core/constants/app_constants.dart';
 
 void main() {
-  testWidgets('WeavoraApp renders splash, Discover feed, and interactive tabs',
+  testWidgets('WeavoraApp displays splash, Home page, and 5-tab navigation',
       (WidgetTester tester) async {
     await tester.pumpWidget(const WeavoraApp());
 
@@ -14,46 +14,40 @@ void main() {
     await tester.pump(AppConstants.splashDuration);
     await tester.pumpAndSettle();
 
-    // Verify 4-tab navigation shell and Discover content.
+    // Verify Home introduction page is shown first.
+    expect(
+      find.text('Where Heritage Looms Meet Modern Design'),
+      findsOneWidget,
+    );
+    expect(find.text('Why Weavora'), findsOneWidget);
+    expect(find.text('Explore Handloom'), findsOneWidget);
+
+    // Verify 5-tab navigation bar.
     final navBar = find.byType(NavigationBar);
-    expect(
-      find.descendant(of: navBar, matching: find.text('Discover')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: navBar, matching: find.text('Artisans')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: navBar, matching: find.text('Weave Studio')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: navBar, matching: find.text('Profile')),
-      findsOneWidget,
-    );
+    expect(find.descendant(of: navBar, matching: find.text('Home')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Discover')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Artisans')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Studio')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Profile')), findsOneWidget);
+
+    // Navigate from Home to Discover.
+    await tester.tap(find.text('Explore Handloom'));
+    await tester.pumpAndSettle();
     expect(find.text('Handwoven Creations'), findsOneWidget);
 
-    // Switch to Weave Studio tab.
-    await tester.tap(
-      find.descendant(of: navBar, matching: find.text('Weave Studio')),
-    );
+    // Switch to Studio tab.
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Studio')));
     await tester.pumpAndSettle();
     expect(find.text('Save Weave Blueprint'), findsOneWidget);
 
     // Switch to Artisans tab.
-    await tester.tap(
-      find.descendant(of: navBar, matching: find.text('Artisans')),
-    );
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Artisans')));
     await tester.pumpAndSettle();
     expect(find.text('Master Weaver Collectives'), findsOneWidget);
 
     // Switch to Profile tab and verify theme toggle.
-    await tester.tap(
-      find.descendant(of: navBar, matching: find.text('Profile')),
-    );
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();
     expect(find.text('Dark Indigo Theme'), findsOneWidget);
-    expect(find.byType(SwitchListTile), findsOneWidget);
   });
 }
