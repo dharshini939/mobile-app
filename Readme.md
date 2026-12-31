@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 16 — Historical Places & Monuments
+
+- **Historical Place Model & Data ([historical_place.dart](lib/data/models/historical_place.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Highlights iconic Indian heritage monuments (`Brihadeeswarar Temple`, `Hampi Group of Monuments`, `Rani ki Vav Stepwell`, `Amer Fort & Sheesh Mahal`) with era, architecture style, and UNESCO status.
+- **Culture Places Tab ([culture_screen.dart](lib/features/culture/culture_screen.dart)):** Adds the **Places** segment alongside **Heritage**, **Villages**, **Festivals**, **Food**, and **Crafts** with state filtering and monument detail sheets.
+
 ## Phase 15 — Arts, Pottery & Handicrafts
 
 - **Artisan Craft Model & Data ([artisan_craft.dart](lib/data/models/artisan_craft.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Showcases regional pottery, woodcraft, and handicrafts (`Jaipur Blue Pottery`, `Molela Terracotta Plaques`, `Channapatna Lacquerware`, `Kondapalli Wooden Toys`) with materials and techniques.
@@ -104,6 +109,7 @@ lib/
 │   │   ├── artisan_craft.dart    # Arts, pottery & handicrafts model
 │   │   ├── festival_celebration.dart # Festivals & celebrations model
 │   │   ├── heritage_tradition.dart # Indian culture & heritage model
+│   │   ├── historical_place.dart # Historical places & monuments model
 │   │   ├── textile_product.dart  # Handloom product model
 │   │   ├── traditional_food.dart # Regional food & recipes model
 │   │   ├── user_profile.dart     # Registered member account model

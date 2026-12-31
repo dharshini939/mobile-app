@@ -5,6 +5,7 @@ import '../models/artisan.dart';
 import '../models/artisan_craft.dart';
 import '../models/festival_celebration.dart';
 import '../models/heritage_tradition.dart';
+import '../models/historical_place.dart';
 import '../models/textile_product.dart';
 import '../models/traditional_food.dart';
 import '../models/village_tradition.dart';
@@ -655,6 +656,73 @@ class MockWeavoraRepository {
             AppColors.terracotta,
             AppColors.saffronGold,
             AppColors.deepIndigo,
+          ],
+        ),
+      ];
+
+  List<HistoricalPlace> getHistoricalPlaces() => const <HistoricalPlace>[
+        HistoricalPlace(
+          id: 'hist-01',
+          name: 'Brihadeeswarar Temple',
+          city: 'Thanjavur',
+          state: 'Tamil Nadu',
+          era: '1010 CE • Chola Dynasty',
+          architectureStyle: 'Dravidian Granite Architecture',
+          unescoSite: true,
+          description:
+              'Built by Raja Raja Chola I, this towering granite temple features intricate stone carvings, frescoes, and proportions that inspired temple-border silk motifs.',
+          palette: [
+            AppColors.terracotta,
+            AppColors.saffronGold,
+            AppColors.loomCharcoal,
+          ],
+        ),
+        HistoricalPlace(
+          id: 'hist-02',
+          name: 'Hampi Group of Monuments',
+          city: 'Hampi',
+          state: 'Karnataka',
+          era: '14th–16th Century • Vijayanagara',
+          architectureStyle: 'Vijayanagara Stone & Pillared Halls',
+          unescoSite: true,
+          description:
+              'Sprawling boulder-strewn capital famed for the Vittala Temple stone chariot, musical pillars, and historic royal bazaars.',
+          palette: [
+            AppColors.saffronGold,
+            AppColors.wovenSand,
+            AppColors.deepIndigo,
+          ],
+        ),
+        HistoricalPlace(
+          id: 'hist-03',
+          name: 'Rani ki Vav Stepwell',
+          city: 'Patan',
+          state: 'Gujarat',
+          era: '11th Century • Solanki Dynasty',
+          architectureStyle: 'Maru-Gurjara Subterranean Stepwell',
+          unescoSite: true,
+          description:
+              'An inverted seven-story subterranean monument adorned with over 500 sculptures, echoing the geometric precision of Patan Patola weaves.',
+          palette: [
+            AppColors.deepIndigo,
+            AppColors.rawLinen,
+            AppColors.terracotta,
+          ],
+        ),
+        HistoricalPlace(
+          id: 'hist-04',
+          name: 'Amer Fort & Sheesh Mahal',
+          city: 'Jaipur',
+          state: 'Rajasthan',
+          era: '1592 CE • Rajputana',
+          architectureStyle: 'Rajput & Mughal Sandstone',
+          unescoSite: true,
+          description:
+              'Hilltop sandstone and marble citadel overlooking Maota Lake, celebrated for its mirror-inlaid halls and latticework.',
+          palette: [
+            AppColors.roseMadder,
+            AppColors.saffronGold,
+            AppColors.rawLinen,
           ],
         ),
       ];

@@ -147,6 +147,11 @@ void main() {
     expect(find.text('Traditional Arts, Pottery & Handicrafts'), findsOneWidget);
     expect(find.text('Jaipur Blue Pottery'), findsOneWidget);
 
+    await tester.tap(find.text('Places'));
+    await tester.pumpAndSettle();
+    expect(find.text('Historical Places & Monuments'), findsOneWidget);
+    expect(find.text('Brihadeeswarar Temple'), findsOneWidget);
+
     // Switch to Profile via NavigationBar.
     await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();

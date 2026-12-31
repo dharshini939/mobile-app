@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/artisan_craft.dart';
 import '../../data/models/festival_celebration.dart';
 import '../../data/models/heritage_tradition.dart';
+import '../../data/models/historical_place.dart';
 import '../../data/models/traditional_food.dart';
 import '../../data/models/village_tradition.dart';
 import '../../data/repositories/mock_weavora_repository.dart';
@@ -35,12 +36,107 @@ class CultureScreen extends StatefulWidget {
   State<CultureScreen> createState() => _CultureScreenState();
 }
 
-enum _CultureTab { heritage, villages, festivals, food, crafts }
+enum _CultureTab { heritage, villages, festivals, food, crafts, monuments }
 
 class _CultureScreenState extends State<CultureScreen> {
   final MockWeavoraRepository _repository = const MockWeavoraRepository();
   String _selectedState = 'All States';
   _CultureTab _activeTab = _CultureTab.heritage;
+
+  void _showMonumentDetail(HistoricalPlace place) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WeaveArtworkBox(
+                structure: 'Jacquard Motif',
+                palette: place.palette,
+                height: 112,
+                density: 13,
+                borderRadius: AppRadii.md,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      CraftStatPill(
+                        icon: Icons.account_balance_outlined,
+                        label: '${place.city}, ${place.state}',
+                        backgroundColor: Colors.black.withAlpha(145),
+                        foregroundColor: Colors.white,
+                      ),
+                      if (place.unescoSite)
+                        const CraftStatPill(
+                          icon: Icons.public_rounded,
+                          label: 'UNESCO Heritage',
+                          backgroundColor: AppColors.saffronGold,
+                          foregroundColor: AppColors.loomCharcoal,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                place.name,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                place.era,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              CraftStatPill(
+                icon: Icons.architecture_outlined,
+                label: place.architectureStyle,
+                backgroundColor: colorScheme.secondaryContainer,
+                foregroundColor: colorScheme.secondary,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                place.description,
+                style: textTheme.bodyMedium?.copyWith(height: 1.5),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    widget.onExploreDiscover();
+                  },
+                  icon: const Icon(Icons.explore_outlined),
+                  label: const Text('Explore Regional Crafts'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   void _showCraftDetail(ArtisanCraft craft) {
     final textTheme = Theme.of(context).textTheme;
@@ -523,6 +619,7 @@ class _CultureScreenState extends State<CultureScreen> {
     final allFestivals = _repository.getFestivals();
     final allFoods = _repository.getTraditionalFoods();
     final allCrafts = _repository.getArtsAndCrafts();
+    final allMonuments = _repository.getHistoricalPlaces();
     final states = <String>[
       'All States',
       ...{
@@ -531,6 +628,7 @@ class _CultureScreenState extends State<CultureScreen> {
         ...allFestivals.map((f) => f.state),
         ...allFoods.map((food) => food.state),
         ...allCrafts.map((craft) => craft.state),
+        ...allMonuments.map((m) => m.state),
       },
     ];
 
@@ -549,6 +647,9 @@ class _CultureScreenState extends State<CultureScreen> {
     final crafts = _selectedState == 'All States'
         ? allCrafts
         : allCrafts.where((craft) => craft.state == _selectedState).toList();
+    final monuments = _selectedState == 'All States'
+        ? allMonuments
+        : allMonuments.where((m) => m.state == _selectedState).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -650,6 +751,11 @@ class _CultureScreenState extends State<CultureScreen> {
                 value: _CultureTab.crafts,
                 icon: Icon(Icons.palette_outlined),
                 label: Text('Crafts'),
+              ),
+              ButtonSegment<_CultureTab>(
+                value: _CultureTab.monuments,
+                icon: Icon(Icons.account_balance_outlined),
+                label: Text('Places'),
               ),
             ],
             selected: <_CultureTab>{_activeTab},
@@ -1005,7 +1111,7 @@ class _CultureScreenState extends State<CultureScreen> {
                 ),
               ),
             ),
-          ] else ...[
+          ] else if (_activeTab == _CultureTab.crafts) ...[
             SectionHeader(
               title: 'Traditional Arts, Pottery & Handicrafts',
               subtitle: '${crafts.length} regional craft forms',
@@ -1071,6 +1177,89 @@ class _CultureScreenState extends State<CultureScreen> {
                               const SizedBox(height: 6),
                               Text(
                                 craft.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ] else ...[
+            SectionHeader(
+              title: 'Historical Places & Monuments',
+              subtitle: '${monuments.length} iconic heritage sites',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ...monuments.map(
+              (place) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _showMonumentDetail(place),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WeaveArtworkBox(
+                          structure: 'Jacquard Motif',
+                          palette: place.palette,
+                          height: 82,
+                          density: 12,
+                          borderRadius: 0,
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CraftStatPill(
+                                  icon: Icons.location_on_outlined,
+                                  label: '${place.city}, ${place.state}',
+                                  backgroundColor: Colors.black.withAlpha(145),
+                                  foregroundColor: Colors.white,
+                                ),
+                                if (place.unescoSite)
+                                  const CraftStatPill(
+                                    icon: Icons.public_rounded,
+                                    label: 'UNESCO',
+                                    backgroundColor: AppColors.saffronGold,
+                                    foregroundColor: AppColors.loomCharcoal,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                place.name,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${place.era} • ${place.architectureStyle}',
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                place.description,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.bodySmall?.copyWith(
