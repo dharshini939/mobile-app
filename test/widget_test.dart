@@ -168,6 +168,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Brihadeeswarar Temple'), findsOneWidget);
 
+    await tester.tap(find.text('Gallery'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cultural Heritage Gallery'), findsOneWidget);
+    expect(find.text('Temple Border Korvai'), findsOneWidget);
+
     // Switch to Profile via NavigationBar.
     await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();

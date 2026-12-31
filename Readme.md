@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 18 — Cultural Heritage Gallery
+
+- **Gallery Model & Data ([gallery_item.dart](lib/data/models/gallery_item.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Curates 6 visual heritage cards (`Temple Border Korvai`, `Pochampally Diamond Ikat`, `Jaipur Cobalt Glaze`, `Vittala Stone Chariot`, `Kullu Kinnauri Bands`, `Rani ki Vav Geometry`).
+- **2-Column Gallery & Lightbox ([culture_screen.dart](lib/features/culture/culture_screen.dart)):** Adds the **Gallery** tab with a responsive 2-column grid, search & state filtering, and a full-preview lightbox dialog.
+
 ## Phase 17 — Cultural Information Search
 
 - **Live Cultural Search ([culture_screen.dart](lib/features/culture/culture_screen.dart)):** Adds a search bar with instant filtering and clear action across all 6 cultural tabs (`Heritage`, `Villages`, `Festivals`, `Food`, `Crafts`, `Places`), matching names, regions, states, techniques, and descriptions alongside state chips.
@@ -112,6 +117,7 @@ lib/
 │   │   ├── artisan.dart          # Artisan profile model
 │   │   ├── artisan_craft.dart    # Arts, pottery & handicrafts model
 │   │   ├── festival_celebration.dart # Festivals & celebrations model
+│   │   ├── gallery_item.dart     # Cultural heritage gallery model
 │   │   ├── heritage_tradition.dart # Indian culture & heritage model
 │   │   ├── historical_place.dart # Historical places & monuments model
 │   │   ├── textile_product.dart  # Handloom product model

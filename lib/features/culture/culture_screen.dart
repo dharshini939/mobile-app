@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/artisan_craft.dart';
 import '../../data/models/festival_celebration.dart';
+import '../../data/models/gallery_item.dart';
 import '../../data/models/heritage_tradition.dart';
 import '../../data/models/historical_place.dart';
 import '../../data/models/traditional_food.dart';
@@ -36,7 +37,7 @@ class CultureScreen extends StatefulWidget {
   State<CultureScreen> createState() => _CultureScreenState();
 }
 
-enum _CultureTab { heritage, villages, festivals, food, crafts, monuments }
+enum _CultureTab { heritage, villages, festivals, food, crafts, monuments, gallery }
 
 class _CultureScreenState extends State<CultureScreen> {
   final MockWeavoraRepository _repository = const MockWeavoraRepository();
@@ -49,6 +50,87 @@ class _CultureScreenState extends State<CultureScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _showGalleryLightbox(GalleryItem item) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return Dialog(
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WeaveArtworkBox(
+                structure: item.weaveStructure,
+                palette: item.palette,
+                height: 220,
+                density: 14,
+                borderRadius: 0,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CraftStatPill(
+                        icon: Icons.photo_library_outlined,
+                        label: item.category,
+                        backgroundColor: AppColors.saffronGold,
+                        foregroundColor: AppColors.loomCharcoal,
+                      ),
+                      IconButton(
+                        tooltip: 'Close',
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black.withAlpha(140),
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${item.location}, ${item.state}',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      item.caption,
+                      style: textTheme.bodyMedium?.copyWith(height: 1.45),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   void _showMonumentDetail(HistoricalPlace place) {
@@ -628,6 +710,7 @@ class _CultureScreenState extends State<CultureScreen> {
     final allFoods = _repository.getTraditionalFoods();
     final allCrafts = _repository.getArtsAndCrafts();
     final allMonuments = _repository.getHistoricalPlaces();
+    final allGallery = _repository.getGalleryItems();
     final states = <String>[
       'All States',
       ...{
@@ -637,6 +720,7 @@ class _CultureScreenState extends State<CultureScreen> {
         ...allFoods.map((food) => food.state),
         ...allCrafts.map((craft) => craft.state),
         ...allMonuments.map((m) => m.state),
+        ...allGallery.map((g) => g.state),
       },
     ];
 
@@ -713,6 +797,18 @@ class _CultureScreenState extends State<CultureScreen> {
           m.era.toLowerCase().contains(q) ||
           m.architectureStyle.toLowerCase().contains(q) ||
           m.description.toLowerCase().contains(q);
+      return matchesState && matchesQuery;
+    }).toList();
+
+    final galleryItems = allGallery.where((g) {
+      final matchesState =
+          _selectedState == 'All States' || g.state == _selectedState;
+      final matchesQuery = q.isEmpty ||
+          g.title.toLowerCase().contains(q) ||
+          g.category.toLowerCase().contains(q) ||
+          g.location.toLowerCase().contains(q) ||
+          g.state.toLowerCase().contains(q) ||
+          g.caption.toLowerCase().contains(q);
       return matchesState && matchesQuery;
     }).toList();
 
@@ -840,6 +936,11 @@ class _CultureScreenState extends State<CultureScreen> {
                 value: _CultureTab.monuments,
                 icon: Icon(Icons.account_balance_outlined),
                 label: Text('Places'),
+              ),
+              ButtonSegment<_CultureTab>(
+                value: _CultureTab.gallery,
+                icon: Icon(Icons.photo_library_outlined),
+                label: Text('Gallery'),
               ),
             ],
             selected: <_CultureTab>{_activeTab},
@@ -1277,7 +1378,7 @@ class _CultureScreenState extends State<CultureScreen> {
                 ),
               ),
             ),
-          ] else ...[
+          ] else if (_activeTab == _CultureTab.monuments) ...[
             SectionHeader(
               title: 'Historical Places & Monuments',
               subtitle: '${monuments.length} iconic heritage sites',
@@ -1359,6 +1460,81 @@ class _CultureScreenState extends State<CultureScreen> {
                   ),
                 ),
               ),
+            ),
+          ] else ...[
+            SectionHeader(
+              title: 'Cultural Heritage Gallery',
+              subtitle: '${galleryItems.length} curated visual artworks',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: galleryItems.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: AppSpacing.sm,
+                mainAxisSpacing: AppSpacing.sm,
+                childAspectRatio: 0.86,
+              ),
+              itemBuilder: (context, index) {
+                final item = galleryItems[index];
+                return Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _showGalleryLightbox(item),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WeaveArtworkBox(
+                          structure: item.weaveStructure,
+                          palette: item.palette,
+                          height: 110,
+                          density: 12,
+                          borderRadius: 0,
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Align(
+                              alignment: Alignment.topLeft,
+                              child: CraftStatPill(
+                                icon: Icons.photo_outlined,
+                                label: item.category,
+                                backgroundColor: Colors.black.withAlpha(140),
+                                foregroundColor: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(AppSpacing.sm),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${item.location}, ${item.state}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ],

@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../models/artisan.dart';
 import '../models/artisan_craft.dart';
 import '../models/festival_celebration.dart';
+import '../models/gallery_item.dart';
 import '../models/heritage_tradition.dart';
 import '../models/historical_place.dart';
 import '../models/textile_product.dart';
@@ -723,6 +724,99 @@ class MockWeavoraRepository {
             AppColors.roseMadder,
             AppColors.saffronGold,
             AppColors.rawLinen,
+          ],
+        ),
+      ];
+
+  List<GalleryItem> getGalleryItems() => const <GalleryItem>[
+        GalleryItem(
+          id: 'gal-01',
+          title: 'Temple Border Korvai',
+          category: 'Handloom Heritage',
+          location: 'Kanchipuram',
+          state: 'Tamil Nadu',
+          weaveStructure: 'Jacquard Motif',
+          caption:
+              'Three-shuttle interlocking silk border inspired by Pallava temple gopurams.',
+          palette: [
+            AppColors.terracotta,
+            AppColors.saffronGold,
+            AppColors.deepIndigo,
+          ],
+        ),
+        GalleryItem(
+          id: 'gal-02',
+          title: 'Pochampally Diamond Ikat',
+          category: 'Weaving Craft',
+          location: 'Pochampally',
+          state: 'Telangana',
+          weaveStructure: 'Double Ikat',
+          caption:
+              'Resist-dyed warp and weft threads aligned on traditional pit looms.',
+          palette: [
+            AppColors.deepIndigo,
+            AppColors.rawLinen,
+            AppColors.roseMadder,
+          ],
+        ),
+        GalleryItem(
+          id: 'gal-03',
+          title: 'Jaipur Cobalt Glaze',
+          category: 'Pottery & Art',
+          location: 'Jaipur',
+          state: 'Rajasthan',
+          weaveStructure: 'Twill Weave',
+          caption:
+              'Hand-painted quartz pottery fired with turquoise and cobalt mineral oxides.',
+          palette: [
+            AppColors.deepIndigo,
+            AppColors.warmIvory,
+            AppColors.saffronGold,
+          ],
+        ),
+        GalleryItem(
+          id: 'gal-04',
+          title: 'Vittala Stone Chariot',
+          category: 'Monument',
+          location: 'Hampi',
+          state: 'Karnataka',
+          weaveStructure: 'Jacquard Motif',
+          caption:
+              'Iconic Vijayanagara granite shrine celebrated for its carved stone wheels.',
+          palette: [
+            AppColors.saffronGold,
+            AppColors.wovenSand,
+            AppColors.deepIndigo,
+          ],
+        ),
+        GalleryItem(
+          id: 'gal-05',
+          title: 'Kullu Kinnauri Bands',
+          category: 'Mountain Textile',
+          location: 'Kullu Valley',
+          state: 'Himachal Pradesh',
+          weaveStructure: 'Twill Weave',
+          caption:
+              'Geometric Himalayan wool borders woven in natural mineral tones.',
+          palette: [
+            AppColors.sageLeaf,
+            AppColors.saffronGold,
+            AppColors.loomCharcoal,
+          ],
+        ),
+        GalleryItem(
+          id: 'gal-06',
+          title: 'Rani ki Vav Geometry',
+          category: 'Monument',
+          location: 'Patan',
+          state: 'Gujarat',
+          weaveStructure: 'Plain Weave',
+          caption:
+              'Subterranean stepwell terraces mirroring Patan Patola grid symmetry.',
+          palette: [
+            AppColors.terracotta,
+            AppColors.rawLinen,
+            AppColors.deepIndigo,
           ],
         ),
       ];
