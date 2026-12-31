@@ -80,6 +80,15 @@ class AuthService {
     return session;
   }
 
+  bool get isSessionActive => currentSession != null;
+
+  Duration get remainingSessionTime {
+    final session = currentSession;
+    if (session == null) return Duration.zero;
+    final diff = session.expiresAt.difference(_clock());
+    return diff.isNegative ? Duration.zero : diff;
+  }
+
   int get failedAttempts => _failedAttempts;
 
   bool get isLockedOut {
@@ -190,6 +199,18 @@ class AuthService {
     final session = _issueSession(stored.profile, rememberMe: rememberMe);
     _currentSession = session;
     return AuthResult(success: true, session: session);
+  }
+
+  /// Extends the active session's expiration window.
+  AuthSession? refreshSession() {
+    final session = currentSession;
+    if (session == null) return null;
+    final refreshed = _issueSession(
+      session.profile,
+      rememberMe: session.rememberMe,
+    );
+    _currentSession = refreshed;
+    return refreshed;
   }
 
   void logout() {

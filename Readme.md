@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 8 — Logout & Session Management
+
+- **Session Lifecycle ([auth_service.dart](lib/core/services/auth_service.dart)):** Tracks `isSessionActive`, `remainingSessionTime`, automatic expiry enforcement, and `refreshSession()` to extend active sessions.
+- **Confirmed Logout & Session Card ([profile_screen.dart](lib/features/profile/profile_screen.dart), [app_shell.dart](lib/features/shell/app_shell.dart)):** Displays live session duration, an **Extend Session** action, and a confirmation dialog before signing out from Profile, Drawer, or Quick Navigation.
+
 ## Phase 7 — Secure User Login
 
 - **Auth Service ([auth_service.dart](lib/core/services/auth_service.dart)):** Salted iterated SHA-256 credential derivation (`Random.secure()` 16-byte salt), constant-time verification, 5-attempt / 60-second brute-force lockout, and expiring sessions (`8h` standard / `7d` keep-signed-in).

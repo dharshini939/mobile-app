@@ -104,7 +104,37 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  void _logout() {
+  void _refreshSession() {
+    final refreshed = _authService.refreshSession();
+    if (refreshed == null) return;
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Session extended.')),
+    );
+  }
+
+  Future<void> _confirmAndLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Sign out of Weavora?'),
+        content: const Text(
+          'Your saved handloom collection and studio blueprints will remain ready for your next sign-in.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Sign Out'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
     _authService.logout();
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
@@ -125,7 +155,7 @@ class _AppShellState extends State<AppShell> {
       onSelectCategory: _openDiscoverWithCategory,
       onOpenLogin: _openLogin,
       onOpenRegistration: _openRegistration,
-      onLogout: _logout,
+      onLogout: _confirmAndLogout,
     );
   }
 
@@ -170,12 +200,14 @@ class _AppShellState extends State<AppShell> {
       ),
       ProfileScreen(
         session: session,
+        remainingSessionTime: _authService.remainingSessionTime,
         savedProductIds: _savedProductIds,
         savedBlueprints: _savedBlueprints,
         onRemoveSaved: _toggleSavedProduct,
         onOpenLogin: _openLogin,
         onOpenRegistration: _openRegistration,
-        onLogout: _logout,
+        onRefreshSession: _refreshSession,
+        onLogout: _confirmAndLogout,
         isDarkMode: widget.isDarkMode,
         onToggleTheme: widget.onToggleTheme,
         onOpenMenu: _openDrawer,
@@ -195,7 +227,7 @@ class _AppShellState extends State<AppShell> {
         onSelectCategory: _openDiscoverWithCategory,
         onOpenLogin: _openLogin,
         onOpenRegistration: _openRegistration,
-        onLogout: _logout,
+        onLogout: _confirmAndLogout,
         onToggleTheme: widget.onToggleTheme,
       ),
       body: IndexedStack(

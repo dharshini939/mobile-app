@@ -16,11 +16,13 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
     this.session,
+    required this.remainingSessionTime,
     required this.savedProductIds,
     required this.savedBlueprints,
     required this.onRemoveSaved,
     required this.onOpenLogin,
     required this.onOpenRegistration,
+    required this.onRefreshSession,
     required this.onLogout,
     required this.isDarkMode,
     required this.onToggleTheme,
@@ -29,11 +31,13 @@ class ProfileScreen extends StatelessWidget {
   });
 
   final AuthSession? session;
+  final Duration remainingSessionTime;
   final Set<String> savedProductIds;
   final List<WeavePattern> savedBlueprints;
   final ValueChanged<String> onRemoveSaved;
   final VoidCallback onOpenLogin;
   final VoidCallback onOpenRegistration;
+  final VoidCallback onRefreshSession;
   final VoidCallback onLogout;
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
@@ -187,25 +191,71 @@ class ProfileScreen extends StatelessWidget {
             )
           else
             Card(
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: colorScheme.secondaryContainer,
-                  child: Icon(
-                    Icons.verified_user_outlined,
-                    color: colorScheme.secondary,
-                  ),
-                ),
-                title: Text(
-                  'Signed in as ${session!.profile.fullName}',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(
-                  '${session!.profile.email} • ${session!.profile.phone}',
-                ),
-                trailing: TextButton.icon(
-                  onPressed: onLogout,
-                  icon: const Icon(Icons.logout_rounded, size: 18),
-                  label: const Text('Sign Out'),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: colorScheme.secondaryContainer,
+                          child: Icon(
+                            Icons.verified_user_outlined,
+                            color: colorScheme.secondary,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm + 4),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Signed in as ${session!.profile.fullName}',
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                '${session!.profile.email} • ${session!.profile.phone}',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Session: ${session!.rememberMe ? '7-Day Extended' : '8-Hour Standard'} • ${_formatRemaining(remainingSessionTime)} left',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: onRefreshSession,
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: const Text('Extend Session'),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: onLogout,
+                            icon: const Icon(Icons.logout_rounded, size: 18),
+                            label: const Text('Sign Out'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -341,6 +391,15 @@ class ProfileScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+  String _formatRemaining(Duration duration) {
+    if (duration.inDays >= 1) {
+      final hours = duration.inHours.remainder(24);
+      return '${duration.inDays}d ${hours}h';
+    }
+    final hours = duration.inHours;
+    final mins = duration.inMinutes.remainder(60);
+    return '${hours}h ${mins}m';
   }
 }
 

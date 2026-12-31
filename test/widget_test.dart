@@ -83,6 +83,18 @@ void main() {
       );
       expect(recovered.success, isTrue);
       expect(recovered.session?.rememberMe, isTrue);
+      expect(auth.isSessionActive, isTrue);
+      expect(auth.remainingSessionTime.inDays, 7);
+
+      // Refreshing extends session from current clock.
+      now = now.add(const Duration(days: 2));
+      auth.refreshSession();
+      expect(auth.remainingSessionTime.inDays, 7);
+
+      // Automatic expiry after 7 days.
+      now = now.add(const Duration(days: 8));
+      expect(auth.currentSession, isNull);
+      expect(auth.isSessionActive, isFalse);
     });
   });
 
@@ -116,6 +128,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Signed in as Aarav Mehta'), findsOneWidget);
+    expect(find.text('Extend Session'), findsOneWidget);
     expect(find.text('Sign Out'), findsOneWidget);
+
+    // Trigger Sign Out confirmation dialog and confirm logout.
+    await tester.tap(find.text('Sign Out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out of Weavora?'), findsOneWidget);
+
+    final dialog = find.byType(AlertDialog);
+    await tester.tap(find.descendant(of: dialog, matching: find.text('Sign Out')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Register'), findsOneWidget);
   });
 }
