@@ -22,6 +22,7 @@ class ProfileScreen extends StatelessWidget {
     required this.onRemoveSaved,
     required this.onOpenLogin,
     required this.onOpenRegistration,
+    required this.onOpenEditProfile,
     required this.onRefreshSession,
     required this.onLogout,
     required this.isDarkMode,
@@ -37,6 +38,7 @@ class ProfileScreen extends StatelessWidget {
   final ValueChanged<String> onRemoveSaved;
   final VoidCallback onOpenLogin;
   final VoidCallback onOpenRegistration;
+  final VoidCallback onOpenEditProfile;
   final VoidCallback onRefreshSession;
   final VoidCallback onLogout;
   final bool isDarkMode;
@@ -240,20 +242,29 @@ class ProfileScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: onRefreshSession,
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: const Text('Extend Session'),
+                            onPressed: onOpenEditProfile,
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            label: const Text('Edit Details'),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
-                          child: FilledButton.icon(
-                            onPressed: onLogout,
-                            icon: const Icon(Icons.logout_rounded, size: 18),
-                            label: const Text('Sign Out'),
+                          child: OutlinedButton.icon(
+                            onPressed: onRefreshSession,
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: const Text('Extend'),
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: onLogout,
+                        icon: const Icon(Icons.logout_rounded, size: 18),
+                        label: const Text('Sign Out'),
+                      ),
                     ),
                   ],
                 ),

@@ -11,6 +11,7 @@ import '../auth/login_screen.dart';
 import '../auth/registration_screen.dart';
 import '../discover/discover_screen.dart';
 import '../home/home_screen.dart';
+import '../profile/edit_profile_screen.dart';
 import '../profile/profile_screen.dart';
 import '../studio/weave_studio_screen.dart';
 
@@ -99,6 +100,22 @@ class _AppShellState extends State<AppShell> {
           authService: _authService,
           onAuthenticated: (_) => setState(() {}),
           onNavigateToRegister: _openRegistration,
+        ),
+      ),
+    );
+  }
+
+  void _openEditProfile() {
+    final profile = _authService.currentSession?.profile;
+    if (profile == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EditProfileScreen(
+          profile: profile,
+          onSaveProfile: (updated) {
+            _authService.updateProfile(updated);
+            setState(() {});
+          },
         ),
       ),
     );
@@ -206,6 +223,7 @@ class _AppShellState extends State<AppShell> {
         onRemoveSaved: _toggleSavedProduct,
         onOpenLogin: _openLogin,
         onOpenRegistration: _openRegistration,
+        onOpenEditProfile: _openEditProfile,
         onRefreshSession: _refreshSession,
         onLogout: _confirmAndLogout,
         isDarkMode: widget.isDarkMode,

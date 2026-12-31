@@ -128,8 +128,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Signed in as Aarav Mehta'), findsOneWidget);
-    expect(find.text('Extend Session'), findsOneWidget);
+    expect(find.text('Edit Details'), findsOneWidget);
+    expect(find.text('Extend'), findsOneWidget);
     expect(find.text('Sign Out'), findsOneWidget);
+
+    // Open User Details page, edit name, and save changes.
+    await tester.tap(find.text('Edit Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('User Details'), findsOneWidget);
+
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Aarav Handloom',
+    );
+    await tester.ensureVisible(find.text('Save Changes'));
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Signed in as Aarav Handloom'), findsOneWidget);
 
     // Trigger Sign Out confirmation dialog and confirm logout.
     await tester.tap(find.text('Sign Out'));

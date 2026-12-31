@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 9 — User Profile View & Edit
+
+- **User Details Page ([edit_profile_screen.dart](lib/features/profile/edit_profile_screen.dart)):** Dedicated view/edit page for signed-in members displaying full name, email, phone, role, and preferred craft with validated inline editing.
+- **Credential-Safe Profile Updates ([auth_service.dart](lib/core/services/auth_service.dart)):** `updateProfile` updates member details and active session state while preserving salted password hashes.
+
 ## Phase 8 — Logout & Session Management
 
 - **Session Lifecycle ([auth_service.dart](lib/core/services/auth_service.dart)):** Tracks `isSessionActive`, `remainingSessionTime`, automatic expiry enforcement, and `refreshSession()` to extend active sessions.
@@ -89,6 +94,7 @@ lib/
 │   ├── splash/
 │   │   └── splash_screen.dart
 │   └── profile/
+│       ├── edit_profile_screen.dart
 │       └── profile_screen.dart
 └── shared/
     └── widgets/

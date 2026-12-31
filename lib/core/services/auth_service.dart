@@ -201,6 +201,32 @@ class AuthService {
     return AuthResult(success: true, session: session);
   }
 
+  /// Updates the active user's profile details while preserving credentials.
+  AuthSession? updateProfile(UserProfile updatedProfile) {
+    final session = currentSession;
+    if (session == null) return null;
+
+    final oldKey = session.profile.email.trim().toLowerCase();
+    final newKey = updatedProfile.email.trim().toLowerCase();
+    final existing = _accounts.remove(oldKey);
+    if (existing != null) {
+      _accounts[newKey] = _StoredCredential(
+        profile: updatedProfile,
+        saltHex: existing.saltHex,
+        hashHex: existing.hashHex,
+      );
+    }
+
+    final updatedSession = AuthSession(
+      profile: updatedProfile,
+      token: session.token,
+      expiresAt: session.expiresAt,
+      rememberMe: session.rememberMe,
+    );
+    _currentSession = updatedSession;
+    return updatedSession;
+  }
+
   /// Extends the active session's expiration window.
   AuthSession? refreshSession() {
     final session = currentSession;
