@@ -12,6 +12,7 @@ import '../../data/models/village_tradition.dart';
 import '../../data/repositories/mock_weavora_repository.dart';
 import '../../shared/widgets/brand_badge.dart';
 import '../../shared/widgets/craft_stat_pill.dart';
+import '../../shared/widgets/responsive_layout.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../shared/widgets/weave_pattern_painter.dart';
 
@@ -1471,11 +1472,16 @@ class _CultureScreenState extends State<CultureScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: galleryItems.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: ResponsiveLayout.gridColumns(
+                  context,
+                  compact: 2,
+                  tablet: 3,
+                ),
                 crossAxisSpacing: AppSpacing.sm,
                 mainAxisSpacing: AppSpacing.sm,
-                childAspectRatio: 0.86,
+                childAspectRatio:
+                    ResponsiveLayout.isCompact(context) ? 0.78 : 0.86,
               ),
               itemBuilder: (context, index) {
                 final item = galleryItems[index];

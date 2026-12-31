@@ -6,6 +6,7 @@ import '../../core/services/app_database.dart';
 import '../../core/services/auth_service.dart';
 import '../../data/models/weave_pattern.dart';
 import '../../shared/widgets/quick_navigation_menu.dart';
+import '../../shared/widgets/responsive_layout.dart';
 import '../../shared/widgets/weavora_navigation_drawer.dart';
 import '../artisans/artisans_screen.dart';
 import '../auth/login_screen.dart';
@@ -272,9 +273,11 @@ class _AppShellState extends State<AppShell> {
         onLogout: _confirmAndLogout,
         onToggleTheme: widget.onToggleTheme,
       ),
-      body: IndexedStack(
-        index: _currentIndex,
-        children: pages,
+      body: ResponsiveConstrainedBody(
+        child: IndexedStack(
+          index: _currentIndex,
+          children: pages,
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,

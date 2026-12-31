@@ -9,6 +9,7 @@ import '../../data/repositories/mock_weavora_repository.dart';
 import '../../data/repositories/weavora_api_repository.dart';
 import '../../shared/widgets/brand_badge.dart';
 import '../../shared/widgets/craft_stat_pill.dart';
+import '../../shared/widgets/responsive_layout.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../shared/widgets/weave_pattern_painter.dart';
 
@@ -184,12 +185,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: AppSpacing.sm),
           GridView.count(
-            crossAxisCount: 2,
+            crossAxisCount: ResponsiveLayout.gridColumns(
+              context,
+              compact: 2,
+              tablet: 4,
+            ),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: AppSpacing.sm,
             crossAxisSpacing: AppSpacing.sm,
-            childAspectRatio: 1.45,
+            childAspectRatio: ResponsiveLayout.isCompact(context) ? 1.25 : 1.45,
             children: [
               _DashboardKpiCard(
                 icon: Icons.checkroom_outlined,

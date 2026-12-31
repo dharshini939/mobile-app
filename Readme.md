@@ -2,6 +2,10 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 22 — Responsive Mobile-Friendly Design
+
+- **Responsive Layout ([responsive_layout.dart](lib/shared/widgets/responsive_layout.dart)):** Breakpoint helpers (`isCompact < 380px`, `isTablet >= 600px`, `gridColumns`) and `ResponsiveConstrainedBody` (`maxWidth: 720px`) applied across `AppShell`, `DashboardScreen` KPI grids, and `CultureScreen` gallery grids.
+
 ## Phase 21 — Form Validation & Clear Error Messages
 
 - **Centralized Validators ([validators.dart](lib/core/utils/validators.dart)):** Provides `validateRequiredText`, `validateFullName`, `validateEmail`, `validatePhone`, `validateLoginPassword`, `validatePassword`, and `validateConfirmPassword` with clear, actionable inline messages.
@@ -172,6 +176,7 @@ lib/
         ├── brand_badge.dart
         ├── craft_stat_pill.dart
         ├── quick_navigation_menu.dart
+        ├── responsive_layout.dart
         ├── section_header.dart
         ├── weave_pattern_painter.dart
         ├── weavora_logo.dart

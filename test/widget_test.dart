@@ -326,4 +326,21 @@ void main() {
     expect(find.text('Sign In'), findsOneWidget);
     expect(find.text('Register'), findsOneWidget);
   });
+
+  testWidgets('WeavoraApp renders cleanly on compact mobile screen (360x640)',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const WeavoraApp());
+    await tester.pump(AppConstants.splashDuration);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Where Heritage Looms Meet Modern Design'),
+      findsOneWidget,
+    );
+  });
 }
