@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 14 — Regional Food & Traditional Recipes
+
+- **Food & Recipe Model ([traditional_food.dart](lib/data/models/traditional_food.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Documents regional dishes (`Sakkarai Pongal`, `Sarvapindi`, `Siddu`, `Banarasi Tamatar Chaat`) with prep time, ingredients, and step-by-step traditional preparation.
+- **Culture Food Tab ([culture_screen.dart](lib/features/culture/culture_screen.dart)):** Adds the **Food** segment alongside **Heritage**, **Villages**, and **Festivals** with state filtering and a scrollable recipe detail sheet.
+
 ## Phase 13 — Traditional Festivals & Celebrations
 
 - **Festival Model & Data ([festival_celebration.dart](lib/data/models/festival_celebration.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Showcases regional Indian celebrations (`Pongal & Loom Puja`, `Bathukamma Floral Festival`, `Kullu Dussehra Fair`, `Dev Deepawali on the Ghats`) with seasonality and handloom highlights.
@@ -94,6 +99,7 @@ lib/
 │   │   ├── festival_celebration.dart # Festivals & celebrations model
 │   │   ├── heritage_tradition.dart # Indian culture & heritage model
 │   │   ├── textile_product.dart  # Handloom product model
+│   │   ├── traditional_food.dart # Regional food & recipes model
 │   │   ├── user_profile.dart     # Registered member account model
 │   │   ├── village_tradition.dart # Village lifestyle & practices model
 │   │   └── weave_pattern.dart    # Weave studio pattern model

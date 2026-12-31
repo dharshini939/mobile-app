@@ -5,6 +5,7 @@ import '../models/artisan.dart';
 import '../models/festival_celebration.dart';
 import '../models/heritage_tradition.dart';
 import '../models/textile_product.dart';
+import '../models/traditional_food.dart';
 import '../models/village_tradition.dart';
 import '../models/weave_pattern.dart';
 
@@ -479,6 +480,113 @@ class MockWeavoraRepository {
             AppColors.saffronGold,
             AppColors.midnightIndigo,
             AppColors.terracotta,
+          ],
+        ),
+      ];
+
+  List<TraditionalFood> getTraditionalFoods() => const <TraditionalFood>[
+        TraditionalFood(
+          id: 'food-01',
+          name: 'Sakkarai Pongal',
+          region: 'Kanchipuram',
+          state: 'Tamil Nadu',
+          mealType: 'Festive Sweet',
+          prepTime: '35 mins',
+          description:
+              'Slow-simmered harvest rice and moong dal sweetened with palm jaggery, cardamom, and ghee-roasted cashews.',
+          ingredients: [
+            '1 cup raw rice & 1/3 cup yellow moong dal',
+            '1.25 cups grated jaggery',
+            '3 tbsp ghee, cashews & raisins',
+            '1/2 tsp crushed green cardamom',
+          ],
+          steps: [
+            'Dry-roast moong dal until fragrant and cook with rice until soft.',
+            'Melt jaggery in warm water, strain, and simmer with the cooked rice-dal.',
+            'Fold in cardamom and ghee-fried cashews and raisins.',
+          ],
+          palette: [
+            AppColors.saffronGold,
+            AppColors.terracotta,
+            AppColors.rawLinen,
+          ],
+        ),
+        TraditionalFood(
+          id: 'food-02',
+          name: 'Sarvapindi',
+          region: 'Pochampally',
+          state: 'Telangana',
+          mealType: 'Savory Breakfast',
+          prepTime: '25 mins',
+          description:
+              'Crisp rice-flour flatbread studded with soaked chana dal, peanuts, sesame seeds, and curry leaves, cooked in a cast-iron pan.',
+          ingredients: [
+            '2 cups rice flour',
+            '1/4 cup soaked chana dal & roasted peanuts',
+            '2 tbsp sesame seeds & cumin',
+            'Chopped curry leaves, chili & salt',
+          ],
+          steps: [
+            'Knead rice flour with spices, dal, peanuts, and warm water into a soft dough.',
+            'Press evenly onto a greased heavy pan and poke small steam holes.',
+            'Drizzle oil into the holes and roast covered until crisp golden.',
+          ],
+          palette: [
+            AppColors.terracotta,
+            AppColors.sageLeaf,
+            AppColors.wovenSand,
+          ],
+        ),
+        TraditionalFood(
+          id: 'food-03',
+          name: 'Siddu',
+          region: 'Kullu Valley',
+          state: 'Himachal Pradesh',
+          mealType: 'Mountain Comfort',
+          prepTime: '45 mins',
+          description:
+              'Steamed fermented wheat bread stuffed with spiced walnut and poppy-seed paste, served warm with clarified butter.',
+          ingredients: [
+            '2 cups whole wheat flour',
+            '1/2 cup crushed walnuts & poppy seeds',
+            'Green chili, coriander & cumin',
+            'Pure mountain ghee for serving',
+          ],
+          steps: [
+            'Rest yeasted wheat dough until airy and doubled.',
+            'Fill dough rounds with spiced walnut-poppy paste and seal into crescents.',
+            'Steam for 20 minutes and serve hot with melted ghee.',
+          ],
+          palette: [
+            AppColors.sageLeaf,
+            AppColors.rawLinen,
+            AppColors.deepIndigo,
+          ],
+        ),
+        TraditionalFood(
+          id: 'food-04',
+          name: 'Banarasi Tamatar Chaat',
+          region: 'Varanasi',
+          state: 'Uttar Pradesh',
+          mealType: 'Evening Street Classic',
+          prepTime: '20 mins',
+          description:
+              'Tangy clay-pot mashed tomatoes simmered with ginger, roasted cumin, and tamarind, topped with crisp namakpara.',
+          ingredients: [
+            '4 ripe tomatoes & 2 boiled potatoes',
+            '1 tbsp tamarind pulp & black salt',
+            'Roasted cumin, ginger & garam masala',
+            'Crisp namakpara & fresh coriander',
+          ],
+          steps: [
+            'Sauté ginger and spices in ghee, then mash in tomatoes and potatoes.',
+            'Simmer with tamarind water and black salt until glossy.',
+            'Serve hot in kulhads topped with namakpara and coriander.',
+          ],
+          palette: [
+            AppColors.roseMadder,
+            AppColors.saffronGold,
+            AppColors.midnightIndigo,
           ],
         ),
       ];

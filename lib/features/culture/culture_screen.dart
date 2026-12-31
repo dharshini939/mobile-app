@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/festival_celebration.dart';
 import '../../data/models/heritage_tradition.dart';
+import '../../data/models/traditional_food.dart';
 import '../../data/models/village_tradition.dart';
 import '../../data/repositories/mock_weavora_repository.dart';
 import '../../shared/widgets/brand_badge.dart';
@@ -33,12 +34,124 @@ class CultureScreen extends StatefulWidget {
   State<CultureScreen> createState() => _CultureScreenState();
 }
 
-enum _CultureTab { heritage, villages, festivals }
+enum _CultureTab { heritage, villages, festivals, food }
 
 class _CultureScreenState extends State<CultureScreen> {
   final MockWeavoraRepository _repository = const MockWeavoraRepository();
   String _selectedState = 'All States';
   _CultureTab _activeTab = _CultureTab.heritage;
+
+  void _showFoodRecipe(TraditionalFood food) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.72,
+          minChildSize: 0.45,
+          maxChildSize: 0.9,
+          builder: (_, scrollController) {
+            return ListView(
+              controller: scrollController,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.xl,
+              ),
+              children: [
+                WeaveArtworkBox(
+                  structure: 'Plain Weave',
+                  palette: food.palette,
+                  height: 112,
+                  density: 12,
+                  borderRadius: AppRadii.md,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: CraftStatPill(
+                        icon: Icons.restaurant_outlined,
+                        label: '${food.region}, ${food.state}',
+                        backgroundColor: Colors.black.withAlpha(145),
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  food.name,
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    CraftStatPill(
+                      icon: Icons.schedule,
+                      label: food.prepTime,
+                    ),
+                    CraftStatPill(
+                      icon: Icons.local_dining_outlined,
+                      label: food.mealType,
+                      backgroundColor: colorScheme.primaryContainer,
+                      foregroundColor: colorScheme.onPrimaryContainer,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  food.description,
+                  style: textTheme.bodyMedium?.copyWith(height: 1.45),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Ingredients',
+                  style: textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                ...food.ingredients.map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text('• $item', style: textTheme.bodySmall),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Traditional Preparation',
+                  style: textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                ...List.generate(
+                  food.steps.length,
+                  (i) => Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      '${i + 1}. ${food.steps[i]}',
+                      style: textTheme.bodySmall?.copyWith(height: 1.4),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
 
   void _showFestivalDetail(FestivalCelebration festival) {
     final textTheme = Theme.of(context).textTheme;
@@ -308,12 +421,14 @@ class _CultureScreenState extends State<CultureScreen> {
     final allTraditions = _repository.getHeritageTraditions();
     final allVillages = _repository.getVillageTraditions();
     final allFestivals = _repository.getFestivals();
+    final allFoods = _repository.getTraditionalFoods();
     final states = <String>[
       'All States',
       ...{
         ...allTraditions.map((t) => t.state),
         ...allVillages.map((v) => v.state),
         ...allFestivals.map((f) => f.state),
+        ...allFoods.map((food) => food.state),
       },
     ];
 
@@ -326,6 +441,9 @@ class _CultureScreenState extends State<CultureScreen> {
     final festivals = _selectedState == 'All States'
         ? allFestivals
         : allFestivals.where((f) => f.state == _selectedState).toList();
+    final foods = _selectedState == 'All States'
+        ? allFoods
+        : allFoods.where((food) => food.state == _selectedState).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -417,6 +535,11 @@ class _CultureScreenState extends State<CultureScreen> {
                 value: _CultureTab.festivals,
                 icon: Icon(Icons.celebration_outlined),
                 label: Text('Festivals'),
+              ),
+              ButtonSegment<_CultureTab>(
+                value: _CultureTab.food,
+                icon: Icon(Icons.restaurant_outlined),
+                label: Text('Food'),
               ),
             ],
             selected: <_CultureTab>{_activeTab},
@@ -674,6 +797,88 @@ class _CultureScreenState extends State<CultureScreen> {
                               const SizedBox(height: 6),
                               Text(
                                 festival.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ] else ...[
+            SectionHeader(
+              title: 'Regional Food & Traditional Recipes',
+              subtitle: '${foods.length} heritage dishes & recipes',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ...foods.map(
+              (food) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _showFoodRecipe(food),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WeaveArtworkBox(
+                          structure: 'Plain Weave',
+                          palette: food.palette,
+                          height: 82,
+                          density: 12,
+                          borderRadius: 0,
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CraftStatPill(
+                                  icon: Icons.location_on_outlined,
+                                  label: '${food.region}, ${food.state}',
+                                  backgroundColor: Colors.black.withAlpha(145),
+                                  foregroundColor: Colors.white,
+                                ),
+                                CraftStatPill(
+                                  icon: Icons.schedule,
+                                  label: food.prepTime,
+                                  backgroundColor: AppColors.saffronGold,
+                                  foregroundColor: AppColors.loomCharcoal,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                food.name,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${food.mealType} • ${food.ingredients.length} ingredients',
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                food.description,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.bodySmall?.copyWith(
