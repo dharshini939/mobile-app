@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/heritage_tradition.dart';
+import '../../data/models/village_tradition.dart';
 import '../../data/repositories/mock_weavora_repository.dart';
 import '../../shared/widgets/brand_badge.dart';
 import '../../shared/widgets/craft_stat_pill.dart';
@@ -34,6 +35,94 @@ class CultureScreen extends StatefulWidget {
 class _CultureScreenState extends State<CultureScreen> {
   final MockWeavoraRepository _repository = const MockWeavoraRepository();
   String _selectedState = 'All States';
+  bool _showVillageTraditions = false;
+
+  void _showVillageDetail(VillageTradition village) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WeaveArtworkBox(
+                structure: 'Plain Weave',
+                palette: village.palette,
+                height: 112,
+                density: 12,
+                borderRadius: AppRadii.md,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: CraftStatPill(
+                      icon: Icons.cottage_outlined,
+                      label: '${village.village}, ${village.state}',
+                      backgroundColor: Colors.black.withAlpha(145),
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                village.title,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  CraftStatPill(
+                    icon: Icons.schedule,
+                    label: village.dailyRhythm,
+                  ),
+                  CraftStatPill(
+                    icon: Icons.wb_sunny_outlined,
+                    label: village.seasonality,
+                    backgroundColor: colorScheme.secondaryContainer,
+                    foregroundColor: colorScheme.secondary,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                village.description,
+                style: textTheme.bodyMedium?.copyWith(height: 1.5),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    widget.onExploreDiscover();
+                  },
+                  icon: const Icon(Icons.explore_outlined),
+                  label: const Text('Explore Village Crafts'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   void _showTraditionDetail(HeritageTradition tradition) {
     final textTheme = Theme.of(context).textTheme;
@@ -137,14 +226,21 @@ class _CultureScreenState extends State<CultureScreen> {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final allTraditions = _repository.getHeritageTraditions();
+    final allVillages = _repository.getVillageTraditions();
     final states = <String>[
       'All States',
-      ...allTraditions.map((t) => t.state),
+      ...{
+        ...allTraditions.map((t) => t.state),
+        ...allVillages.map((v) => v.state),
+      },
     ];
 
     final traditions = _selectedState == 'All States'
         ? allTraditions
         : allTraditions.where((t) => t.state == _selectedState).toList();
+    final villages = _selectedState == 'All States'
+        ? allVillages
+        : allVillages.where((v) => v.state == _selectedState).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -220,6 +316,25 @@ class _CultureScreenState extends State<CultureScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          SegmentedButton<bool>(
+            segments: const <ButtonSegment<bool>>[
+              ButtonSegment<bool>(
+                value: false,
+                icon: Icon(Icons.temple_hindu_outlined),
+                label: Text('Heritage Lineages'),
+              ),
+              ButtonSegment<bool>(
+                value: true,
+                icon: Icon(Icons.cottage_outlined),
+                label: Text('Village Traditions'),
+              ),
+            ],
+            selected: <bool>{_showVillageTraditions},
+            onSelectionChanged: (selection) {
+              setState(() => _showVillageTraditions = selection.first);
+            },
+          ),
+          const SizedBox(height: AppSpacing.md),
           SizedBox(
             height: 42,
             child: ListView.separated(
@@ -237,88 +352,173 @@ class _CultureScreenState extends State<CultureScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          SectionHeader(
-            title: 'Cultural & Heritage Lineages',
-            subtitle: '${traditions.length} regional traditions documented',
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ...traditions.map(
-            (tradition) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: Card(
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => _showTraditionDetail(tradition),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      WeaveArtworkBox(
-                        structure: tradition.weaveStructure,
-                        palette: tradition.palette,
-                        height: 92,
-                        density: 13,
-                        borderRadius: 0,
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.sm),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          if (!_showVillageTraditions) ...[
+            SectionHeader(
+              title: 'Cultural & Heritage Lineages',
+              subtitle: '${traditions.length} regional traditions documented',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ...traditions.map(
+              (tradition) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _showTraditionDetail(tradition),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WeaveArtworkBox(
+                          structure: tradition.weaveStructure,
+                          palette: tradition.palette,
+                          height: 92,
+                          density: 13,
+                          borderRadius: 0,
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CraftStatPill(
+                                  icon: Icons.location_on_outlined,
+                                  label:
+                                      '${tradition.region}, ${tradition.state}',
+                                  backgroundColor: Colors.black.withAlpha(145),
+                                  foregroundColor: Colors.white,
+                                ),
+                                if (tradition.giTagged)
+                                  const CraftStatPill(
+                                    icon: Icons.verified_rounded,
+                                    label: 'GI Tagged',
+                                    backgroundColor: AppColors.saffronGold,
+                                    foregroundColor: AppColors.loomCharcoal,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              CraftStatPill(
-                                icon: Icons.location_on_outlined,
-                                label: '${tradition.region}, ${tradition.state}',
-                                backgroundColor: Colors.black.withAlpha(145),
-                                foregroundColor: Colors.white,
-                              ),
-                              if (tradition.giTagged)
-                                const CraftStatPill(
-                                  icon: Icons.verified_rounded,
-                                  label: 'GI Tagged',
-                                  backgroundColor: AppColors.saffronGold,
-                                  foregroundColor: AppColors.loomCharcoal,
+                              Text(
+                                tradition.title,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
                                 ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                tradition.era,
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                tradition.culturalSignificance,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  height: 1.4,
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tradition.title,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              tradition.era,
-                              style: textTheme.labelMedium?.copyWith(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              tradition.culturalSignificance,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                                height: 1.4,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+          ] else ...[
+            SectionHeader(
+              title: 'Village Lifestyle & Practices',
+              subtitle: '${villages.length} living rural craft traditions',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ...villages.map(
+              (village) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _showVillageDetail(village),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WeaveArtworkBox(
+                          structure: 'Plain Weave',
+                          palette: village.palette,
+                          height: 82,
+                          density: 12,
+                          borderRadius: 0,
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CraftStatPill(
+                                  icon: Icons.cottage_outlined,
+                                  label: '${village.village}, ${village.state}',
+                                  backgroundColor: Colors.black.withAlpha(145),
+                                  foregroundColor: Colors.white,
+                                ),
+                                CraftStatPill(
+                                  icon: Icons.schedule,
+                                  label: village.dailyRhythm,
+                                  backgroundColor: AppColors.saffronGold,
+                                  foregroundColor: AppColors.loomCharcoal,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                village.title,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${village.practiceType} • ${village.seasonality}',
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                village.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

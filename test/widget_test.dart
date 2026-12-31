@@ -120,12 +120,17 @@ void main() {
     expect(find.text('Key App Metrics'), findsOneWidget);
     expect(find.text('Craft Catalog Breakdown'), findsOneWidget);
 
-    // Switch to Culture via NavigationBar.
+    // Switch to Culture via NavigationBar and verify Village Traditions toggle.
     final navBar = find.byType(NavigationBar);
     await tester.tap(find.descendant(of: navBar, matching: find.text('Culture')));
     await tester.pumpAndSettle();
     expect(find.text('Living Threads of India'), findsOneWidget);
     expect(find.text('Cultural & Heritage Lineages'), findsOneWidget);
+
+    await tester.tap(find.text('Village Traditions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Village Lifestyle & Practices'), findsOneWidget);
+    expect(find.text('Dawn Pit-Loom Courtyard Weaving'), findsOneWidget);
 
     // Switch to Profile via NavigationBar.
     await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));

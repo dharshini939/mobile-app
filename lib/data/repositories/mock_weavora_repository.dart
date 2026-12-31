@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../models/artisan.dart';
 import '../models/heritage_tradition.dart';
 import '../models/textile_product.dart';
+import '../models/village_tradition.dart';
 import '../models/weave_pattern.dart';
 
 /// Curated seed repository powering Weavora marketplace, artisans, and studio.
@@ -347,6 +348,73 @@ class MockWeavoraRepository {
             AppColors.sageLeaf,
             AppColors.saffronGold,
             AppColors.loomCharcoal,
+          ],
+        ),
+      ];
+
+  List<VillageTradition> getVillageTraditions() => const <VillageTradition>[
+        VillageTradition(
+          id: 'vil-01',
+          title: 'Dawn Pit-Loom Courtyard Weaving',
+          village: 'Koyyalagudem',
+          state: 'Telangana',
+          practiceType: 'Daily Craft Rhythm',
+          dailyRhythm: '5:30 AM – 11:30 AM',
+          description:
+              'Families begin weaving at sunrise in cool earthen pit looms, where natural ground moisture keeps cotton warp threads supple without artificial sizing.',
+          seasonality: 'Year-round (Peak in Winter)',
+          palette: [
+            AppColors.terracotta,
+            AppColors.rawLinen,
+            AppColors.deepIndigo,
+          ],
+        ),
+        VillageTradition(
+          id: 'vil-02',
+          title: 'Fermented Natural Indigo Vatting',
+          village: 'Bagru',
+          state: 'Rajasthan',
+          practiceType: 'Natural Dye Practice',
+          dailyRhythm: 'Morning & Dusk Stirring',
+          description:
+              'Artisans tend sunken clay indigo vats using jaggery, lime, and cassia seeds, testing the living dye bath by aroma and coppery surface bloom.',
+          seasonality: 'Post-Monsoon & Dry Months',
+          palette: [
+            AppColors.deepIndigo,
+            AppColors.sageLeaf,
+            AppColors.wovenSand,
+          ],
+        ),
+        VillageTradition(
+          id: 'vil-03',
+          title: 'Street-Side Warp Sizing (Tana)',
+          village: 'Chanderi',
+          state: 'Madhya Pradesh',
+          practiceType: 'Community Practice',
+          dailyRhythm: '7:00 AM – 10:00 AM',
+          description:
+              'Neighbors stretch 20-meter silk and cotton warps along quiet village lanes, brushing rice-starch paste with hand-bound brushes.',
+          seasonality: 'Clear Sunny Mornings',
+          palette: [
+            AppColors.saffronGold,
+            AppColors.warmIvory,
+            AppColors.terracotta,
+          ],
+        ),
+        VillageTradition(
+          id: 'vil-04',
+          title: 'Harvest Loom Blessing & Pongal',
+          village: 'Karaikudi',
+          state: 'Tamil Nadu',
+          practiceType: 'Seasonal Festival',
+          dailyRhythm: 'Full-Day Village Gathering',
+          description:
+              'Weaving households decorate wooden looms with turmeric, sugarcane, and marigold garlands to honor raw cotton, sun, and craft.',
+          seasonality: 'January Harvest',
+          palette: [
+            AppColors.saffronGold,
+            AppColors.terracotta,
+            AppColors.sageLeaf,
           ],
         ),
       ];

@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 12 — Village Traditions & Lifestyle
+
+- **Village Traditions Model & Data ([village_tradition.dart](lib/data/models/village_tradition.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Captures rural weaving rhythms and community practices (`Dawn Pit-Loom Courtyard Weaving`, `Fermented Natural Indigo Vatting`, `Street-Side Warp Sizing`, `Harvest Loom Blessing & Pongal`).
+- **Culture & Village Switcher ([culture_screen.dart](lib/features/culture/culture_screen.dart)):** Adds a `SegmentedButton` toggling between **Heritage Lineages** and **Village Traditions** with state filtering and interactive practice detail sheets.
+
 ## Phase 11 — Indian Culture & Heritage
 
 - **Heritage Model & Data ([heritage_tradition.dart](lib/data/models/heritage_tradition.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Documents GI-tagged Indian weaving lineages (`Kanchipuram Korvai Silk`, `Pochampally Double Ikat`, `Banarasi Kadwa Brocade`, `Kullu Kinnauri Shawls`) with era, technique, and cultural significance.
@@ -84,6 +89,7 @@ lib/
 │   │   ├── heritage_tradition.dart # Indian culture & heritage model
 │   │   ├── textile_product.dart  # Handloom product model
 │   │   ├── user_profile.dart     # Registered member account model
+│   │   ├── village_tradition.dart # Village lifestyle & practices model
 │   │   └── weave_pattern.dart    # Weave studio pattern model
 │   └── repositories/
 │       └── mock_weavora_repository.dart
