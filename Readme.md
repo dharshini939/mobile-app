@@ -9,6 +9,7 @@
 | Field | Value |
 | --- | --- |
 | **Application Name** | Weavora |
+| **Team No.** | 110 |
 | **Package Name** | `weavora` |
 | **Android Application ID / Namespace** | `com.weavora.app` |
 | **Version** | `1.0.0+1` |
