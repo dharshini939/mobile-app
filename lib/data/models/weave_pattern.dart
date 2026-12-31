@@ -46,7 +46,8 @@ class WeavePattern {
         'description': description,
         'warpCount': warpCount,
         'weftCount': weftCount,
-        'palette': palette.map((c) => c.toARGB32()).toList(),
+        // ignore: deprecated_member_use
+        'palette': palette.map((c) => c.value).toList(),
       };
 
   factory WeavePattern.fromJson(Map<String, dynamic> json) {

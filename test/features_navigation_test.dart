@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:weavora/app/app.dart';
 import 'package:weavora/app/routes.dart';
 import 'package:weavora/core/constants/app_constants.dart';
-import 'package:weavora/shared/widgets/quick_navigation_menu.dart';
 import 'package:weavora/shared/widgets/weavora_navigation_drawer.dart';
 
 void main() {

@@ -36,18 +36,6 @@ class AuthResult {
   final bool lockedOut;
 }
 
-class _StoredCredential {
-  const _StoredCredential({
-    required this.profile,
-    required this.saltHex,
-    required this.hashHex,
-  });
-
-  final UserProfile profile;
-  final String saltHex;
-  final String hashHex;
-}
-
 /// Authentication service backed by [AppDatabase] using random salts,
 /// iterated SHA-256 key derivation, constant-time verification, and lockout.
 class AuthService {
@@ -132,7 +120,6 @@ class AuthService {
     required String password,
     bool autoSignIn = true,
   }) {
-    final normalizedEmail = profile.email.trim().toLowerCase();
     final saltBytes = List<int>.generate(16, (_) => _secureRandom.nextInt(256));
     final saltHex = _toHex(saltBytes);
     final hashHex = _deriveKey(password, saltBytes);
