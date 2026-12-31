@@ -8,7 +8,11 @@ abstract final class AppRoutes {
   static const String splash = '/';
   static const String home = '/home';
 
-  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+  static Route<dynamic> onGenerateRoute(
+    RouteSettings settings, {
+    required bool isDarkMode,
+    required VoidCallback onToggleTheme,
+  }) {
     switch (settings.name) {
       case splash:
         return MaterialPageRoute<void>(
@@ -16,13 +20,12 @@ abstract final class AppRoutes {
           settings: settings,
         );
       case home:
-        return MaterialPageRoute<void>(
-          builder: (_) => const AppShell(),
-          settings: settings,
-        );
       default:
         return MaterialPageRoute<void>(
-          builder: (_) => const AppShell(),
+          builder: (_) => AppShell(
+            isDarkMode: isDarkMode,
+            onToggleTheme: onToggleTheme,
+          ),
           settings: settings,
         );
     }

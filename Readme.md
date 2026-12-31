@@ -2,6 +2,14 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 2 — Modern App Design & Interactive UI
+
+- **Animated Brand Splash & Material 3 Dual Themes:** Custom indigo woven backdrop splash screen and live Light (Raw Linen) / Dark (Night Indigo) theme switching.
+- **Custom Handloom Artwork (`WeavePatternPainter`):** Procedural `CustomPainter` rendering `Plain Weave`, `Twill Weave`, `Satin Weave`, `Double Ikat`, and `Jacquard Motif` textures from natural dye palettes.
+- **Discover Marketplace & Product Provenance:** Featured hero `PageView` carousel, live search, category filter chips, wishlist toggling, and full `ProductDetailScreen` craft stories.
+- **Artisans & Clusters Directory:** Region filter chips, verified cluster badges, active loom stats, and bottom-sheet guild stories.
+- **Interactive Weave Studio:** Live loom canvas with structure chips, thread density slider, dye palette switcher, and blueprint saving reflected in the Studio Profile.
+
 ## Phase 1 — Project Setup & Organization
 
 This phase establishes the clean, modular Flutter project structure, theme foundation, domain models, routing, and build configuration:
