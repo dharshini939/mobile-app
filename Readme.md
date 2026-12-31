@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 11 — Indian Culture & Heritage
+
+- **Heritage Model & Data ([heritage_tradition.dart](lib/data/models/heritage_tradition.dart), [mock_weavora_repository.dart](lib/data/repositories/mock_weavora_repository.dart)):** Documents GI-tagged Indian weaving lineages (`Kanchipuram Korvai Silk`, `Pochampally Double Ikat`, `Banarasi Kadwa Brocade`, `Kullu Kinnauri Shawls`) with era, technique, and cultural significance.
+- **Culture Screen ([culture_screen.dart](lib/features/culture/culture_screen.dart)):** State filter chips, procedural weave headers, GI-tagged badges, and interactive detail sheets (`/culture`) wired into `WeavoraSection`, `NavigationBar`, `WeavoraNavigationDrawer`, and `QuickNavigationMenu`.
+
 ## Phase 10 — App Dashboard
 
 - **Executive Dashboard ([dashboard_screen.dart](lib/features/dashboard/dashboard_screen.dart)):** Displays live KPI cards (`Handloom Pieces`, `Active Looms`, `Craft Hours`, `Avg Guild Rating`), collector activity (`Saved Pieces`, `Studio Drafts`), craft catalog distribution bars, and the top featured heirloom, integrated into `WeavoraSection`, `/dashboard`, `NavigationBar`, `WeavoraNavigationDrawer`, and `QuickNavigationMenu`.
@@ -76,6 +81,7 @@ lib/
 ├── data/
 │   ├── models/
 │   │   ├── artisan.dart          # Artisan profile model
+│   │   ├── heritage_tradition.dart # Indian culture & heritage model
 │   │   ├── textile_product.dart  # Handloom product model
 │   │   ├── user_profile.dart     # Registered member account model
 │   │   └── weave_pattern.dart    # Weave studio pattern model
@@ -89,6 +95,8 @@ lib/
 │   │   └── registration_screen.dart
 │   ├── dashboard/
 │   │   └── dashboard_screen.dart
+│   ├── culture/
+│   │   └── culture_screen.dart
 │   ├── home/
 │   │   └── home_screen.dart      # Editorial Home landing page
 │   ├── shell/

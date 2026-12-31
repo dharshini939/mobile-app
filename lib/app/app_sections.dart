@@ -34,8 +34,16 @@ enum WeavoraSection {
     icon: Icons.groups_outlined,
     selectedIcon: Icons.groups,
   ),
-  studio(
+  culture(
     tabIndex: 4,
+    routeName: '/culture',
+    label: 'Culture',
+    subtitle: 'Indian handloom & heritage lineages',
+    icon: Icons.temple_hindu_outlined,
+    selectedIcon: Icons.temple_hindu_rounded,
+  ),
+  studio(
+    tabIndex: 5,
     routeName: '/studio',
     label: 'Studio',
     subtitle: 'Design warp, weft & dye motifs',
@@ -43,7 +51,7 @@ enum WeavoraSection {
     selectedIcon: Icons.grid_on,
   ),
   profile(
-    tabIndex: 5,
+    tabIndex: 6,
     routeName: '/profile',
     label: 'Profile',
     subtitle: 'Saved pieces, blueprints & theme',

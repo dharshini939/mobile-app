@@ -9,6 +9,7 @@ import '../../shared/widgets/weavora_navigation_drawer.dart';
 import '../artisans/artisans_screen.dart';
 import '../auth/login_screen.dart';
 import '../auth/registration_screen.dart';
+import '../culture/culture_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../discover/discover_screen.dart';
 import '../home/home_screen.dart';
@@ -222,6 +223,13 @@ class _AppShellState extends State<AppShell> {
       ArtisansScreen(
         onOpenMenu: _openDrawer,
         onOpenQuickMenu: _openQuickMenu,
+      ),
+      CultureScreen(
+        isDarkMode: widget.isDarkMode,
+        onToggleTheme: widget.onToggleTheme,
+        onOpenMenu: _openDrawer,
+        onOpenQuickMenu: _openQuickMenu,
+        onExploreDiscover: () => _selectTab(WeavoraSection.discover.tabIndex),
       ),
       WeaveStudioScreen(
         savedBlueprintsCount: _savedBlueprints.length,

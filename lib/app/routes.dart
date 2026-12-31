@@ -14,6 +14,7 @@ abstract final class AppRoutes {
   static const String dashboard = '/dashboard';
   static const String discover = '/discover';
   static const String artisans = '/artisans';
+  static const String culture = '/culture';
   static const String studio = '/studio';
   static const String profile = '/profile';
   static const String register = '/register';

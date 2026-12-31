@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../models/artisan.dart';
+import '../models/heritage_tradition.dart';
 import '../models/textile_product.dart';
 import '../models/weave_pattern.dart';
 
@@ -273,5 +274,80 @@ class MockWeavoraRepository {
         [AppColors.deepIndigo, AppColors.saffronGold, AppColors.warmIvory],
         [AppColors.sageLeaf, AppColors.wovenSand, AppColors.loomCharcoal],
         [AppColors.roseMadder, AppColors.saffronGold, AppColors.deepIndigo],
+      ];
+
+  List<HeritageTradition> getHeritageTraditions() => const <HeritageTradition>[
+        HeritageTradition(
+          id: 'her-01',
+          title: 'Kanchipuram Korvai Silk',
+          region: 'Kanchipuram',
+          state: 'Tamil Nadu',
+          era: 'Chola & Vijayanagara Heritage (400+ yrs)',
+          craftTechnique:
+              'Three-shuttle interlocking weave joining contrasting temple borders to pure mulberry silk.',
+          culturalSignificance:
+              'Celebrated across South Indian weddings and temple festivals, featuring motifs inspired by Pallava architecture and peacock plumage.',
+          weaveStructure: 'Jacquard Motif',
+          giTagged: true,
+          palette: [
+            AppColors.terracotta,
+            AppColors.saffronGold,
+            AppColors.deepIndigo,
+          ],
+        ),
+        HeritageTradition(
+          id: 'her-02',
+          title: 'Pochampally Double Ikat',
+          region: 'Bhoodan Pochampally',
+          state: 'Telangana',
+          era: '19th Century Telia Rumal Lineage',
+          craftTechnique:
+              'Precision tie-dyeing of both warp and weft yarns prior to pit-loom weaving.',
+          culturalSignificance:
+              'Recognized globally for mathematical geometric symmetry and natural oil-treated cotton dyeing traditions.',
+          weaveStructure: 'Double Ikat',
+          giTagged: true,
+          palette: [
+            AppColors.deepIndigo,
+            AppColors.rawLinen,
+            AppColors.roseMadder,
+          ],
+        ),
+        HeritageTradition(
+          id: 'her-03',
+          title: 'Banarasi Kadwa Brocade',
+          region: 'Varanasi',
+          state: 'Uttar Pradesh',
+          era: 'Mughal & Ganga-Jamuni Craft Era',
+          craftTechnique:
+              'Extra-weft brocade weaving using gold and silver zari threads without floating yarns on the reverse.',
+          culturalSignificance:
+              'An emblem of Indian ceremonial textiles, blending floral jaal, paisley (kalga), and sacred river motifs.',
+          weaveStructure: 'Jacquard Motif',
+          giTagged: true,
+          palette: [
+            AppColors.roseMadder,
+            AppColors.saffronGold,
+            AppColors.midnightIndigo,
+          ],
+        ),
+        HeritageTradition(
+          id: 'her-04',
+          title: 'Kullu Kinnauri Shawls',
+          region: 'Kullu Valley',
+          state: 'Himachal Pradesh',
+          era: 'Himalayan Pastoral Tradition',
+          craftTechnique:
+              'Hand-carded sheep and pashmina wool woven on wooden frame looms with vibrant geometric bands.',
+          culturalSignificance:
+              'Symbolizes mountain hospitality and seasonal festivals, using motifs representing peaks, rivers, and folklores.',
+          weaveStructure: 'Twill Weave',
+          giTagged: true,
+          palette: [
+            AppColors.sageLeaf,
+            AppColors.saffronGold,
+            AppColors.loomCharcoal,
+          ],
+        ),
       ];
 }

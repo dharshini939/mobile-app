@@ -1,0 +1,326 @@
+import 'package:flutter/material.dart';
+
+import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_colors.dart';
+import '../../data/models/heritage_tradition.dart';
+import '../../data/repositories/mock_weavora_repository.dart';
+import '../../shared/widgets/brand_badge.dart';
+import '../../shared/widgets/craft_stat_pill.dart';
+import '../../shared/widgets/section_header.dart';
+import '../../shared/widgets/weave_pattern_painter.dart';
+
+/// Showcases Indian culture, regional handloom heritage, GI-tagged weaving
+/// traditions, and natural dye stories.
+class CultureScreen extends StatefulWidget {
+  const CultureScreen({
+    super.key,
+    required this.isDarkMode,
+    required this.onToggleTheme,
+    required this.onOpenMenu,
+    required this.onOpenQuickMenu,
+    required this.onExploreDiscover,
+  });
+
+  final bool isDarkMode;
+  final VoidCallback onToggleTheme;
+  final VoidCallback onOpenMenu;
+  final VoidCallback onOpenQuickMenu;
+  final VoidCallback onExploreDiscover;
+
+  @override
+  State<CultureScreen> createState() => _CultureScreenState();
+}
+
+class _CultureScreenState extends State<CultureScreen> {
+  final MockWeavoraRepository _repository = const MockWeavoraRepository();
+  String _selectedState = 'All States';
+
+  void _showTraditionDetail(HeritageTradition tradition) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WeaveArtworkBox(
+                structure: tradition.weaveStructure,
+                palette: tradition.palette,
+                height: 120,
+                density: 14,
+                borderRadius: AppRadii.md,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: CraftStatPill(
+                      icon: Icons.location_on_outlined,
+                      label: '${tradition.region}, ${tradition.state}',
+                      backgroundColor: Colors.black.withAlpha(145),
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                tradition.title,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                tradition.era,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'Craft Technique',
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                tradition.craftTechnique,
+                style: textTheme.bodyMedium?.copyWith(height: 1.45),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'Cultural Significance',
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                tradition.culturalSignificance,
+                style: textTheme.bodyMedium?.copyWith(height: 1.45),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    widget.onExploreDiscover();
+                  },
+                  icon: const Icon(Icons.explore_outlined),
+                  label: const Text('Explore Related Textiles'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final allTraditions = _repository.getHeritageTraditions();
+    final states = <String>[
+      'All States',
+      ...allTraditions.map((t) => t.state),
+    ];
+
+    final traditions = _selectedState == 'All States'
+        ? allTraditions
+        : allTraditions.where((t) => t.state == _selectedState).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Navigation Menu',
+          onPressed: widget.onOpenMenu,
+          icon: const Icon(Icons.menu_rounded),
+        ),
+        title: const BrandBadge(),
+        actions: [
+          IconButton(
+            tooltip: 'Quick Navigation',
+            onPressed: widget.onOpenQuickMenu,
+            icon: const Icon(Icons.apps_rounded),
+          ),
+          IconButton(
+            tooltip: widget.isDarkMode ? 'Light Theme' : 'Dark Theme',
+            onPressed: widget.onToggleTheme,
+            icon: Icon(
+              widget.isDarkMode
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.xs,
+          AppSpacing.md,
+          AppSpacing.xl,
+        ),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.terracotta, AppColors.midnightIndigo],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const CraftStatPill(
+                  icon: Icons.temple_hindu_outlined,
+                  label: 'Indian Handloom Heritage',
+                  backgroundColor: AppColors.saffronGold,
+                  foregroundColor: AppColors.loomCharcoal,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Living Threads of India',
+                  style: textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Explore centuries-old GI-tagged weaving lineages, regional motifs, and natural dye traditions preserved by Indian artisan communities.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.rawLinen.withAlpha(225),
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: 42,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: states.length,
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+              itemBuilder: (context, index) {
+                final state = states[index];
+                return ChoiceChip(
+                  label: Text(state),
+                  selected: _selectedState == state,
+                  onSelected: (_) => setState(() => _selectedState = state),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SectionHeader(
+            title: 'Cultural & Heritage Lineages',
+            subtitle: '${traditions.length} regional traditions documented',
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ...traditions.map(
+            (tradition) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => _showTraditionDetail(tradition),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      WeaveArtworkBox(
+                        structure: tradition.weaveStructure,
+                        palette: tradition.palette,
+                        height: 92,
+                        density: 13,
+                        borderRadius: 0,
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.sm),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              CraftStatPill(
+                                icon: Icons.location_on_outlined,
+                                label: '${tradition.region}, ${tradition.state}',
+                                backgroundColor: Colors.black.withAlpha(145),
+                                foregroundColor: Colors.white,
+                              ),
+                              if (tradition.giTagged)
+                                const CraftStatPill(
+                                  icon: Icons.verified_rounded,
+                                  label: 'GI Tagged',
+                                  backgroundColor: AppColors.saffronGold,
+                                  foregroundColor: AppColors.loomCharcoal,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tradition.title,
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              tradition.era,
+                              style: textTheme.labelMedium?.copyWith(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              tradition.culturalSignificance,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
