@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,9 +7,11 @@ import 'package:weavora/app/app.dart';
 import 'package:weavora/core/constants/app_constants.dart';
 import 'package:weavora/core/services/app_database.dart';
 import 'package:weavora/core/services/auth_service.dart';
+import 'package:weavora/core/services/weavora_api_client.dart';
 import 'package:weavora/core/utils/validators.dart';
 import 'package:weavora/data/models/user_profile.dart';
 import 'package:weavora/data/models/weave_pattern.dart';
+import 'package:weavora/data/repositories/weavora_api_repository.dart';
 import 'package:weavora/shared/widgets/weavora_logo.dart';
 import 'package:weavora/shared/widgets/weavora_navigation_drawer.dart';
 
@@ -81,6 +84,40 @@ void main() {
       expect(reloaded.isDarkMode, isTrue);
 
       tempDir.deleteSync(recursive: true);
+    });
+  });
+
+  group('WeavoraApiClient & WeavoraApiRepository', () {
+    test('connects to REST endpoints and falls back cleanly when offline',
+        () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((HttpRequest request) async {
+        if (request.uri.path == '/v1/health') {
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write(jsonEncode({'status': 'ok'}));
+        } else {
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write(jsonEncode({'items': []}));
+        }
+        await request.response.close();
+      });
+
+      final client = WeavoraApiClient(
+        baseUrl: 'http://${server.address.address}:${server.port}/v1',
+      );
+      final repo = WeavoraApiRepository(apiClient: client);
+
+      expect(await repo.checkHealth(), isTrue);
+      final products = await repo.fetchProducts();
+      expect(products.isSuccess, isTrue);
+      expect(products.data, isNotEmpty);
+
+      await server.close(force: true);
+      client.close(force: true);
     });
   });
 

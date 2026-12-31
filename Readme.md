@@ -2,6 +2,11 @@
 
 **Weavora** is a Flutter mobile application for discovering authentic handloom textiles, connecting with fashion and craft artisans, and designing weave patterns in an interactive studio.
 
+## Phase 20 — API Integration
+
+- **REST API Client ([weavora_api_client.dart](lib/core/services/weavora_api_client.dart)):** Lightweight `dart:io` `HttpClient` wrapper with JSON parsing, configurable timeouts, and typed `ApiResponse<T>` / `ApiException` handling.
+- **API Repository & Sync ([weavora_api_repository.dart](lib/data/repositories/weavora_api_repository.dart), [dashboard_screen.dart](lib/features/dashboard/dashboard_screen.dart)):** Connects `/health`, `/products`, `/artisans`, and `/auth/sync` with automatic offline fallback to `MockWeavoraRepository` and a live **API & Sync Status** card on the Dashboard.
+
 ## Phase 19 — Local Database & Persistence
 
 - **App Database ([app_database.dart](lib/core/services/app_database.dart)):** JSON-backed local database storing and managing user accounts (`StoredAccountRecord`), saved textile IDs, custom `WeavePattern` studio blueprints, and theme preferences.
@@ -111,7 +116,8 @@ lib/
 │   │   └── app_constants.dart    # Brand, layout, and domain constants
 │   ├── services/
 │   │   ├── app_database.dart     # Local JSON database for user & app data
-│   │   └── auth_service.dart     # Salted hashing, lockout & session auth
+│   │   ├── auth_service.dart     # Salted hashing, lockout & session auth
+│   │   └── weavora_api_client.dart # HTTP/JSON API client
 │   ├── theme/
 │   │   ├── app_colors.dart       # Handloom-inspired color palette
 │   │   └── app_theme.dart        # Light & Dark Material 3 themes

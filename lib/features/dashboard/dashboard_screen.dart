@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/weave_pattern.dart';
 import '../../data/repositories/mock_weavora_repository.dart';
+import '../../data/repositories/weavora_api_repository.dart';
 import '../../shared/widgets/brand_badge.dart';
 import '../../shared/widgets/craft_stat_pill.dart';
 import '../../shared/widgets/section_header.dart';
@@ -13,7 +14,7 @@ import '../../shared/widgets/weave_pattern_painter.dart';
 
 /// Executive Dashboard summarizing key Weavora craft, artisan, studio,
 /// and collector session metrics in one glance.
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
     this.session,
@@ -40,6 +41,28 @@ class DashboardScreen extends StatelessWidget {
   final VoidCallback onOpenArtisans;
   final VoidCallback onOpenStudio;
   final VoidCallback onOpenProfile;
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final WeavoraApiRepository _apiRepository = WeavoraApiRepository();
+  bool _isSyncing = false;
+  String _apiStatusLabel = 'Local Cache Active';
+
+  Future<void> _syncWithApi() async {
+    setState(() => _isSyncing = true);
+    final healthy = await _apiRepository.checkHealth();
+    final productsResponse = await _apiRepository.fetchProducts();
+    if (!mounted) return;
+    setState(() {
+      _isSyncing = false;
+      _apiStatusLabel = healthy
+          ? 'Connected • ${productsResponse.data.length} items synced'
+          : 'Offline Cache • ${productsResponse.data.length} items ready';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,21 +92,23 @@ class DashboardScreen extends StatelessWidget {
       appBar: AppBar(
         leading: IconButton(
           tooltip: 'Navigation Menu',
-          onPressed: onOpenMenu,
+          onPressed: widget.onOpenMenu,
           icon: const Icon(Icons.menu_rounded),
         ),
         title: const BrandBadge(),
         actions: [
           IconButton(
             tooltip: 'Quick Navigation',
-            onPressed: onOpenQuickMenu,
+            onPressed: widget.onOpenQuickMenu,
             icon: const Icon(Icons.apps_rounded),
           ),
           IconButton(
-            tooltip: isDarkMode ? 'Light Theme' : 'Dark Theme',
-            onPressed: onToggleTheme,
+            tooltip: widget.isDarkMode ? 'Light Theme' : 'Dark Theme',
+            onPressed: widget.onToggleTheme,
             icon: Icon(
-              isDarkMode ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              widget.isDarkMode
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -120,11 +145,11 @@ class DashboardScreen extends StatelessWidget {
                       foregroundColor: AppColors.loomCharcoal,
                     ),
                     CraftStatPill(
-                      icon: session != null
+                      icon: widget.session != null
                           ? Icons.verified_user_outlined
                           : Icons.person_outline,
-                      label: session != null
-                          ? session!.profile.role
+                      label: widget.session != null
+                          ? widget.session!.profile.role
                           : 'Guest Mode',
                       backgroundColor: Colors.white.withAlpha(32),
                       foregroundColor: Colors.white,
@@ -133,8 +158,8 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  session != null
-                      ? 'Welcome back, ${session!.profile.fullName}'
+                  widget.session != null
+                      ? 'Welcome back, ${widget.session!.profile.fullName}'
                       : 'Handloom & Studio Dashboard',
                   style: textTheme.headlineSmall?.copyWith(
                     color: Colors.white,
@@ -171,28 +196,28 @@ class DashboardScreen extends StatelessWidget {
                 label: 'Handloom Pieces',
                 value: '${products.length}',
                 accent: AppColors.terracotta,
-                onTap: onOpenDiscover,
+                onTap: widget.onOpenDiscover,
               ),
               _DashboardKpiCard(
                 icon: Icons.groups_outlined,
                 label: 'Active Looms',
                 value: '$totalLooms',
                 accent: AppColors.deepIndigo,
-                onTap: onOpenArtisans,
+                onTap: widget.onOpenArtisans,
               ),
               _DashboardKpiCard(
                 icon: Icons.schedule_rounded,
                 label: 'Craft Hours',
                 value: '$totalCraftHours hrs',
                 accent: AppColors.saffronGold,
-                onTap: onOpenDiscover,
+                onTap: widget.onOpenDiscover,
               ),
               _DashboardKpiCard(
                 icon: Icons.star_rounded,
                 label: 'Avg Guild Rating',
                 value: '${avgRating.toStringAsFixed(1)} ★',
                 accent: AppColors.sageLeaf,
-                onTap: onOpenArtisans,
+                onTap: widget.onOpenArtisans,
               ),
             ],
           ),
@@ -201,7 +226,7 @@ class DashboardScreen extends StatelessWidget {
             title: 'Your Activity',
             subtitle: 'Saved creations & custom weave blueprints',
             actionLabel: 'Open Profile',
-            onActionTap: onOpenProfile,
+            onActionTap: widget.onOpenProfile,
           ),
           const SizedBox(height: AppSpacing.sm),
           Row(
@@ -217,13 +242,13 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ),
                     title: Text(
-                      '${savedProductIds.length}',
+                      '${widget.savedProductIds.length}',
                       style: textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     subtitle: const Text('Saved Pieces'),
-                    onTap: onOpenProfile,
+                    onTap: widget.onOpenProfile,
                   ),
                 ),
               ),
@@ -239,24 +264,42 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ),
                     title: Text(
-                      '${savedBlueprints.length + patterns.length}',
+                      '${widget.savedBlueprints.length + patterns.length}',
                       style: textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     subtitle: const Text('Studio Drafts'),
-                    onTap: onOpenStudio,
+                    onTap: widget.onOpenStudio,
                   ),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colorScheme.secondaryContainer,
+                child: Icon(Icons.cloud_sync_outlined, color: colorScheme.secondary),
+              ),
+              title: const Text(
+                'API & Sync Status',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(_apiStatusLabel),
+              trailing: TextButton(
+                onPressed: _isSyncing ? null : _syncWithApi,
+                child: Text(_isSyncing ? 'Syncing...' : 'Sync Now'),
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           SectionHeader(
             title: 'Craft Catalog Breakdown',
             subtitle: 'Distribution across handloom traditions',
             actionLabel: 'Explore',
-            onActionTap: onOpenDiscover,
+            onActionTap: widget.onOpenDiscover,
           ),
           const SizedBox(height: AppSpacing.sm),
           Card(
@@ -310,7 +353,7 @@ class DashboardScreen extends StatelessWidget {
             title: 'Top Featured Loom',
             subtitle: 'Highest craft-hour heirloom in catalog',
             actionLabel: 'Studio',
-            onActionTap: onOpenStudio,
+            onActionTap: widget.onOpenStudio,
           ),
           const SizedBox(height: AppSpacing.sm),
           Card(
@@ -340,7 +383,7 @@ class DashboardScreen extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  onTap: onOpenDiscover,
+                  onTap: widget.onOpenDiscover,
                 ),
               ],
             ),
